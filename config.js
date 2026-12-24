@@ -165,6 +165,19 @@ window.CLINIC = {
 window.CLINIC.show = { reviews: false, highlights: true, facilities: true, treatments: true, videos: true, team: true, comparison: true, implantsComingSoon: false };
 /* ---- Videos: per treatment {type:"builtin"|"url", url:""} + general gallery. Empty = built-in animation. ---- */
 window.CLINIC.videos = { byTreatment: {}, gallery: [], tiktokFeatured: "" };
+/* ---- Home page posters & videos (editable in Website Settings → Posters & videos) ---- */
+window.CLINIC.media = {
+  posters: [
+    { src: "assets/poster.webp", alt: { en: "Bashir Dental Clinic — We make your smile (clinic poster)", ur: "بشیر ڈینٹل کلینک — کلینک کا پوسٹر" }, on: true },
+    { src: "assets/poster-profile.webp", alt: { en: "Dr. Muhammad Waqas Bhutta — services, timings and address of Bashir Dental Clinic", ur: "ڈاکٹر محمد وقاص بھٹہ — خدمات، اوقات اور پتہ" }, on: true },
+    { src: "assets/poster-services.webp", alt: { en: "Our services: extractions, check-up, digital X-rays, cleaning, crown and bridge, dentures, fillings", ur: "ہماری خدمات" }, on: true }
+  ],
+  videos: [
+    { src: "videos/clinic-1.mp4", poster: "videos/clinic-1.jpg", title: { en: "Clinic video 1", ur: "کلینک ویڈیو 1" }, on: true },
+    { src: "videos/clinic-2.mp4", poster: "videos/clinic-2.jpg", title: { en: "Clinic video 2", ur: "کلینک ویڈیو 2" }, on: true }
+  ]
+};
+
 /* ---- Theme: blue + white, taken from the clinic poster/logo. Change in Website Settings. ---- */
 window.CLINIC_THEMES = {
   poster:  { label: { en: "Poster blue (default)", ur: "پوسٹر نیلا (ڈیفالٹ)" }, primary: "#0470B5", secondary: "#0B2A4A", accent: "#F5A31A", bg: "#FFFFFF", text: "#12263A" },

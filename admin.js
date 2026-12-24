@@ -83,7 +83,7 @@
   };
 
   // ---------- tabs ----------
-  var TABS = [["theme", "🎨 Colours / رنگ"], ["contact", "📞 Contact & timings / رابطہ"], ["team", "👩‍⚕️ Team / ٹیم"], ["treat", "🦷 Treatments / علاج"], ["prices", "💰 Prices / ریٹ"], ["videos", "🎬 Videos / ویڈیوز"], ["home", "🏠 Home & reviews / ہوم"], ["images", "🖼 Pictures / تصاویر"], ["texts", "✏️ Texts / عبارتیں"], ["design", "🖼 Design / ڈیزائن"], ["uploads", "📷 Patient uploads / مریضوں کی تصاویر"], ["site", "📣 Notice & extras / نوٹس"], ["est", "🧮 Estimator / تخمینہ"], ["publish", "🚀 Publish & backup / شائع کریں"]];
+  var TABS = [["theme", "🎨 Colours / رنگ"], ["contact", "📞 Contact & timings / رابطہ"], ["team", "👩‍⚕️ Team / ٹیم"], ["treat", "🦷 Treatments / علاج"], ["prices", "💰 Prices / ریٹ"], ["videos", "🎬 Videos / ویڈیوز"], ["home", "🏠 Home & reviews / ہوم"], ["images", "🖼 Pictures / تصاویر"], ["media", "🎞 Home posters & videos / پوسٹر اور ویڈیو"], ["texts", "✏️ Texts / عبارتیں"], ["design", "🖼 Design / ڈیزائن"], ["uploads", "📷 Patient uploads / مریضوں کی تصاویر"], ["site", "📣 Notice & extras / نوٹس"], ["est", "🧮 Estimator / تخمینہ"], ["publish", "🚀 Publish & backup / شائع کریں"]];
   function drawTabs() { $("#tabs").innerHTML = TABS.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" class="' + (t[0] === tab ? "on" : "") + '">' + t[1] + "</button>"; }).join(""); }
   $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; render(); window.scrollTo(0, 0); } });
   var RB = false;
@@ -536,7 +536,30 @@
 
   // ---------- boot ----------
   VIEWS = null;
-  var VIEWS = { theme: function () { return VIEWS_THEME(); }, contact: VIEWS_CONTACT, team: VIEWS_TEAM, treat: VIEWS_TREAT, prices: VIEWS_PRICES, videos: VIEWS_VIDEOS, home: VIEWS_HOME, images: VIEWS_IMAGES, texts: VIEWS_TEXTS, design: function () { return VIEWS_DESIGN(); }, site: function () { return VIEWS_SITE(); }, est: function () { return VIEWS_EST(); }, uploads: function () { return VIEWS_UPLOADS(); }, publish: VIEWS_PUBLISH };
+
+  // ---------- HOME POSTERS & VIDEOS ----------
+  function mediaList(k) { ensureTop("media.x"); S.media = S.media || clone(E.media || { posters: [], videos: [] }); S.media[k] = S.media[k] || []; return S.media[k]; }
+  function VIEWS_MEDIA() {
+    var M = E.media || { posters: [], videos: [] }, ps = M.posters || [], vs = M.videos || [];
+    function ctl(k, i, n, on) { return '<div class="row" style="margin-top:8px">' + '<button type="button" class="btn ghost sm" data-mup="' + k + ":" + i + '"' + (i === 0 ? " disabled" : "") + '>⬆ Up / اوپر</button><button type="button" class="btn ghost sm" data-mdn="' + k + ":" + i + '"' + (i === n - 1 ? " disabled" : "") + '>⬇ Down / نیچے</button>' + CHK("Show on website / ویب سائٹ پر دکھائیں", "media." + k + "." + i + ".on") + '<button type="button" class="btn danger sm" data-mdel="' + k + ":" + i + '">🗑 Delete / ختم کریں</button></div>'; }
+    return '<div class="card"><h2>Home page posters &amp; videos <span class="ur">· ہوم پیج کے پوسٹر اور ویڈیوز</span></h2><p class="hint">These appear in the poster band at the top of the home page. Change a picture, hide it, move it up or down, delete it, or add a new one. After changes press <b>Save to website now</b> (Publish &amp; backup tab).</p></div>' +
+      '<div class="card"><h3>Posters / پوسٹر</h3>' + (ps.length ? "" : '<p class="hint">No posters yet.</p>') + ps.map(function (x, i) {
+        return '<div class="item"><div class="item-h"><img src="' + esc(photoSrc(x.src)) + '" alt="" width="110" style="border-radius:10px;opacity:' + (x.on === false ? ".4" : "1") + '"><strong>Poster ' + (i + 1) + (i === 0 ? " (big, first)" : "") + (x.on === false ? " — hidden" : "") + '</strong><button type="button" class="btn ghost sm" data-mrep="posters:' + i + '">📷 Change picture / تصویر بدلیں</button></div>' + BI("Short description (for blind users)", "media.posters." + i + ".alt") + ctl("posters", i, ps.length) + "</div>";
+      }).join("") + '<div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-madd="posters">➕ Add a poster / نیا پوسٹر</button></div></div>' +
+      '<div class="card"><h3>Videos / ویڈیوز</h3><div class="warn"><b>Rules:</b> only videos you made, or the clinic’s own posts. Paste the <b>link</b> (YouTube / Facebook / Instagram / TikTok) <b>or</b> upload your own MP4.<br><b>MP4 upload:</b> a video file is too big for “Save to website now”; to publish an uploaded MP4 use the GitHub-token card in the Publish tab. A pasted link works with “Save to website now”.</div>' + (vs.length ? "" : '<p class="hint">No videos yet.</p>') + vs.map(function (v, i) {
+        var mine = v.src && v.src.indexOf("uploads/") === 0;
+        return '<div class="item"><div class="item-h"><strong>Video ' + (i + 1) + (v.on === false ? " — hidden" : "") + '</strong><span class="tag">' + (/\.(mp4|webm)/i.test(v.src || "") ? "MP4" : "Link") + "</span></div>" + '<div class="grid2">' + BI("Title", "media.videos." + i + ".title") + F("Link or file", "media.videos." + i + ".src", { kind: "url" }) + '</div><div class="row"><button type="button" class="btn ghost sm" data-mvup="' + i + '">⬆ Upload my own MP4 / اپنی MP4</button></div>' + ctl("videos", i, vs.length) + "</div>";
+      }).join("") + '<div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-madd="videos">➕ Add a video / نئی ویڈیو</button></div></div>';
+  }
+  document.addEventListener("click", function (e) {
+    var a, m;
+    if ((a = e.target.closest("[data-mrep]"))) { m = a.dataset.mrep.split(":"); pickImage(function (im) { var d = resizeTo(im, 1200, 300), path = "uploads/media/p-" + Date.now().toString(36) + ".webp"; addFile(path, d); mediaList("posters")[+m[1]].src = path; E = effective(); markDirty(); render(); toast("Picture ready (" + Math.round(FILES[path].size / 1024) + " KB). Now press Save to website now."); }); }
+    else if ((a = e.target.closest("[data-madd]"))) { var k = a.dataset.madd; if (k === "posters") { pickImage(function (im) { var d = resizeTo(im, 1200, 300), path = "uploads/media/p-" + Date.now().toString(36) + ".webp"; addFile(path, d); mediaList("posters").push({ src: path, alt: { en: "", ur: "" }, on: true }); E = effective(); markDirty(); render(); }); } else { mediaList("videos").push({ src: "", title: { en: "", ur: "" }, on: true }); E = effective(); markDirty(); render(); } }
+    else if ((a = e.target.closest("[data-mdel]"))) { m = a.dataset.mdel.split(":"); if (confirm("Delete this from the home page?")) { mediaList(m[0]).splice(+m[1], 1); E = effective(); markDirty(); render(); } }
+    else if ((a = e.target.closest("[data-mup],[data-mdn]"))) { var up = !!a.dataset.mup; m = (a.dataset.mup || a.dataset.mdn).split(":"); var l = mediaList(m[0]), i = +m[1], j = up ? i - 1 : i + 1; if (j >= 0 && j < l.length) { var t0 = l[i]; l[i] = l[j]; l[j] = t0; E = effective(); markDirty(); render(); } }
+    else if ((a = e.target.closest("[data-mvup]"))) { pickVideo(function (p) { mediaList("videos")[+a.dataset.mvup].src = p; E = effective(); markDirty(); render(); toast("Video added. Publish it with the GitHub-token card."); }); }
+  });
+    var VIEWS = { theme: function () { return VIEWS_THEME(); }, contact: VIEWS_CONTACT, team: VIEWS_TEAM, treat: VIEWS_TREAT, prices: VIEWS_PRICES, videos: VIEWS_VIDEOS, home: VIEWS_HOME, images: VIEWS_IMAGES, media: VIEWS_MEDIA, texts: VIEWS_TEXTS, design: function () { return VIEWS_DESIGN(); }, site: function () { return VIEWS_SITE(); }, est: function () { return VIEWS_EST(); }, uploads: function () { return VIEWS_UPLOADS(); }, publish: VIEWS_PUBLISH };
   var VIEWS_THEME;
   function loadLive() { if (FBD && FBUSER) return FBD.getContent().then(function (o) { if (o) { S = isObj(o) ? o : {}; return; } return loadStatic(); }).catch(loadStatic); return loadStatic(); }
   function loadStatic() { return fetch("settings.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (o) { S = isObj(o) ? o : {}; }); }

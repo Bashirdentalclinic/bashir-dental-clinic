@@ -350,6 +350,18 @@
       if (C.show.videos === false) { if (sec) sec.hidden = true; return ""; }
       return list.map(function (x) { return posterBtn(x, true); }).join("");
     },
+    media: function (el) {
+      var M = C.media || {}, ps = (M.posters || []).filter(function (x) { return x && x.src && x.on !== false; }), vs = (M.videos || []).filter(function (x) { return x && x.src && x.on !== false; }), sec = el.closest("section");
+      if (!ps.length && !vs.length) { if (sec) sec.hidden = true; return ""; }
+      var h = "", rest = ps.slice(1);
+      if (ps[0]) h += '<figure class="poster-fig"><img src="' + esc(ps[0].src) + '" alt="' + esc(L(ps[0].alt) || "Bashir Dental Clinic") + '" loading="eager"></figure>';
+      if (rest.length) h += '<div class="poster-row">' + rest.map(function (x) { return '<figure class="poster-fig2"><img src="' + esc(x.src) + '" alt="' + esc(L(x.alt) || "Bashir Dental Clinic") + '" loading="lazy"></figure>'; }).join("") + "</div>";
+      if (vs.length) h += '<div class="clinic-vids">' + vs.map(function (v) {
+        if (/\.(mp4|webm)(\?.*)?$/i.test(v.src)) return '<video controls playsinline preload="none"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : "") + ' src="' + esc(v.src) + '" aria-label="' + esc(L(v.title) || "Video") + '"></video>';
+        return '<button type="button" class="btn btn-outline" data-vurl="' + esc(v.src) + '" data-vtitle="' + esc(L(v.title) || "") + '">▶ ' + esc(L(v.title) || t("vid.watch", "Watch video")) + "</button>";
+      }).join("") + "</div>";
+      return h + '<p class="sample-note">' + esc(L(C.name) || "Bashir Dental Clinic") + " · " + esc(L(C.address)) + "</p>";
+    },
     videogallery: function (el) {
       var g = (C.videos && C.videos.gallery) || [], sec = el.closest("section");
       el.hidden = C.show.videos === false || !g.length; if (el.hidden) return "";
