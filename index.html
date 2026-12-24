@@ -20,6 +20,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extras.css">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" as="image" href="images/clinic-room.webp" fetchpriority="high">
 <script type="application/ld+json" id="ldDentist">
 {"@context":"https://schema.org","@type":"Dentist","name":"Bashir Dental Clinic","url":"https://bashirdentalclinic.github.io/bashir-dental-clinic/","logo":"https://bashirdentalclinic.github.io/bashir-dental-clinic/assets/logo.png","image":"https://bashirdentalclinic.github.io/bashir-dental-clinic/assets/poster.webp",
@@ -36,7 +38,7 @@
 <header id="siteHeader"></header>
 <noscript><p style="padding:20px;text-align:center">Please enable JavaScript to see this page fully. Call 0307-0745426 to book.</p></noscript>
 <main id="main">
-<section class="hero"><div class="wrap hero-grid">
+<section data-sec="hero" class="hero"><div class="wrap hero-grid">
  <div>
   <span class="pill">📍 <span data-i18n="h.pill">Main Highway Road, Faqirwali</span></span>
   <h1><span data-i18n="h.h1a">We make</span> <em><span data-i18n="h.h1b">you</span></em> <span data-i18n="h.h1c">smile</span></h1>
@@ -51,9 +53,9 @@
  </div>
 </div></section>
 
-<section class="stats-section"><div class="wrap"><div class="stats" data-render="highlights"></div></div></section>
+<section data-sec="stats" class="stats-section"><div class="wrap"><div class="stats" data-render="highlights"></div></div></section>
 
-<section id="services" style="padding-top:50px">
+<section data-sec="services" id="services" style="padding-top:50px">
  <div class="wrap">
   <div class="section-head"><span class="eyebrow"><span data-i18n="s.eb">Our care</span></span><div class="smile-arc"></div><h2><span data-i18n="s.h">Core services</span></h2><p><span data-i18n="s.p">A complete range of dental treatments under one roof.</span></p></div>
   <div class="grid g5" data-render="cards"></div>
@@ -61,7 +63,9 @@
  </div>
 </section>
 
-<section class="bg-mint" id="treatments">
+<section data-sec="finder" class="bg-paper" style="padding:40px 0"><div class="wrap"><div data-render="finder"></div></div></section>
+
+<section data-sec="treatments" class="bg-mint" id="treatments">
  <div class="wrap">
   <div class="section-head"><span class="eyebrow"><span data-i18n="tr.eb">Treatments explained</span></span><div class="smile-arc"></div><h2><span data-i18n="tr.h">What happens in each treatment</span></h2><p><span data-i18n="tr.p">Simple steps, visits, aftercare and reference prices for every treatment.</span></p></div>
   <div class="treat-grid" data-render="treatgrid"></div>
@@ -69,14 +73,14 @@
  </div>
 </section>
 
-<section class="fac-band">
+<section data-sec="facilities" class="fac-band">
  <div class="wrap">
   <div class="section-head"><span class="eyebrow" style="color:#fff"><span data-i18n="fc.eb">Why choose us</span></span><div class="smile-arc"></div><h2 style="color:#fff"><span data-i18n="fc.h">Care built around your comfort</span></h2></div>
   <div class="fac-grid" data-render="facilities"></div>
  </div>
 </section>
 
-<section>
+<section data-sec="videos">
  <div class="wrap">
   <div class="section-head"><span class="eyebrow"><span data-i18n="vd.eb">Watch & learn</span></span><div class="smile-arc"></div><h2><span data-i18n="vd.h">Watch how it is done</span></h2><p><span data-i18n="vd.p">Short illustrative animations — tap to play.</span></p></div>
   <div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))" data-render="videostrip"></div>
@@ -84,7 +88,7 @@
  </div>
 </section>
 
-<section class="bg-mint">
+<section data-sec="why" class="bg-mint">
  <div class="wrap split">
   <div class="photo"><img data-img="why" src="images/consultation.webp" width="1000" height="750" loading="lazy" alt="A dentist explaining a treatment plan to a patient (illustrative photo)" data-i18n-alt="w.alt"></div>
   <div>
@@ -101,7 +105,7 @@
  </div>
 </section>
 
-<section>
+<section data-sec="prices">
  <div class="wrap">
   <div class="section-head"><span class="eyebrow"><span data-i18n="p.eb">Transparent pricing</span></span><div class="smile-arc"></div><h2><span data-i18n="p.h">Prices you can read before you visit</span></h2><p><span data-i18n="p.p">All prices in Pakistani rupees. The final cost is confirmed after a check-up.</span></p></div>
   <div class="price-grid" data-render="pricetop"></div>
@@ -109,14 +113,14 @@
  </div>
 </section>
 
-<section class="bg-cream" id="doctor">
+<section data-sec="doctor" class="bg-cream" id="doctor">
  <div class="wrap">
   <div class="section-head"><span class="eyebrow"><span data-i18n="d.eb2">Our team</span></span><div class="smile-arc"></div><h2><span data-i18n="d.h3">Meet the people who care for you</span></h2></div>
   <div class="team-grid" data-render="team"></div>
  </div>
 </section>
 
-<section id="timings">
+<section data-sec="timings" id="timings">
  <div class="wrap split" style="align-items:start">
   <div>
    <div class="section-head start" style="margin-bottom:20px"><span class="eyebrow"><span data-i18n="t.eb">Clinic timings</span></span><h2><span data-i18n="t.h">When you can visit us</span></h2></div>
@@ -132,7 +136,7 @@
  </div>
 </section>
 
-<section class="bg-lilac">
+<section data-sec="gallery" class="bg-lilac">
  <div class="wrap">
   <div class="section-head"><span class="eyebrow"><span data-i18n="g.eb">Inside the clinic</span></span><div class="smile-arc"></div><h2><span data-i18n="g.h">Modern equipment, careful treatment</span></h2><p><span data-i18n="g.p">Illustrative photos — real clinic photos are in our gallery.</span></p></div>
   <div class="grid g3">
@@ -144,7 +148,7 @@
  </div>
 </section>
 
-<section>
+<section data-sec="reviews">
  <div class="wrap">
   <div class="section-head"><span class="eyebrow"><span data-i18n="r.eb">Patient stories</span></span><div class="smile-arc"></div><h2><span data-i18n="r.h">What our patients say</span></h2></div>
   <div class="grid g3" data-render="reviews"></div>
@@ -152,7 +156,7 @@
  </div>
 </section>
 
-<section class="bg-paper">
+<section data-sec="faq" class="bg-paper">
  <div class="wrap">
   <div class="section-head"><span class="eyebrow">FAQ</span><div class="smile-arc"></div><h2><span data-i18n="f.h">Quick answers</span></h2></div>
   <div class="faq">
@@ -164,18 +168,20 @@
   </div>
  </div>
 </section>
-<section class="bg-mint"><div class="wrap center">
+<section data-sec="social" class="bg-mint"><div class="wrap center">
  <div class="section-head"><span class="eyebrow"><span data-i18n="so.eb">Stay connected</span></span><div class="smile-arc"></div><h2><span data-i18n="so.h">Follow us & review us</span></h2><p><span data-i18n="so.p">Videos, tips and updates from the clinic.</span></p></div>
  <div class="row-btns" data-render="social"></div>
  <div class="row-btns" style="margin-top:14px" data-render="tiktokslot"></div>
  <div style="margin-top:14px" data-render="reviewbtn"></div>
 </div></section>
-<section><div class="wrap"><div class="cta-band"><h2><span data-i18n="cta.h">Ready for a healthier smile?</span></h2><p><span data-i18n="cta.p">Book online in a minute, or call and WhatsApp us. We confirm your slot on WhatsApp.</span></p><div data-render="cta"></div></div></div></section></main>
+<section data-sec="cta"><div class="wrap"><div class="cta-band"><h2><span data-i18n="cta.h">Ready for a healthier smile?</span></h2><p><span data-i18n="cta.p">Book online in a minute, or call and WhatsApp us. We confirm your slot on WhatsApp.</span></p><div data-render="cta"></div></div></div></section></main>
 <footer id="siteFooter"></footer>
 <script src="config.js"></script>
 <script src="treatments-data.js"></script>
 <script src="i18n.js"></script>
+<script src="extra-data.js"></script>
 <script src="site.js"></script>
+<script src="extras.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
