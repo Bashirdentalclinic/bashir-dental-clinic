@@ -4,7 +4,7 @@
 (function () {
   var C = window.CLINIC, root = document.getElementById("estApp"); if (!root) return;
   var KEY = "bdc_estimate_v1", LS = { g: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, s: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-  var st = { qty: {}, teeth: {}, extra: {}, active: "", num: "fdi", p: { name: "", phone: "", age: "", gender: "", note: "" }, no: "" };
+  var st = { qty: {}, teeth: {}, extra: {}, active: "", num: "fdi", showNum: false, p: { name: "", phone: "", age: "", gender: "", note: "" }, no: "" };
   try { var o = JSON.parse(LS.g(KEY) || "null"); if (o && o.qty) st = Object.assign(st, o); } catch (e) {}
   function lang() { return BDC.lang(); } function X(en, ur) { return lang() === "ur" ? ur : en; } function T(o) { return o ? (lang() === "ur" && o.ur ? o.ur : o.en) : ""; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -16,16 +16,24 @@
   window.BDC_EST = { compute: compute, state: function () { return st; } };
   function save() { LS.s(KEY, JSON.stringify(st)); }
 
-  /* ----- tooth chart (FDI 11–18 / 21–28 / 31–38 / 41–48) ----- */
+  /* ----- tooth chart: realistic tooth pictures (own copy of the clinic app's artwork, tooth-art.js). Patient's right is on the LEFT of the picture, like the app. ----- */
   var UNI = { 18: 1, 17: 2, 16: 3, 15: 4, 14: 5, 13: 6, 12: 7, 11: 8, 21: 9, 22: 10, 23: 11, 24: 12, 25: 13, 26: 14, 27: 15, 28: 16, 38: 17, 37: 18, 36: 19, 35: 20, 34: 21, 33: 22, 32: 23, 31: 24, 41: 25, 42: 26, 43: 27, 44: 28, 45: 29, 46: 30, 47: 31, 48: 32 };
+  var TYPES = [null, ["central incisor", "سامنے کا پہلا دانت"], ["lateral incisor", "سامنے کا دوسرا دانت"], ["canine (pointed tooth)", "نوکیلا دانت (کینائن)"], ["first premolar", "پہلی چھوٹی ڈاڑھ"], ["second premolar", "دوسری چھوٹی ڈاڑھ"], ["first molar", "پہلی بڑی ڈاڑھ"], ["second molar", "دوسری بڑی ڈاڑھ"], ["third molar (wisdom tooth)", "عقل ڈاڑھ"]];
+  function toothName(n, ur) { var q = Math.floor(n / 10), ty = TYPES[n % 10], up = q === 1 || q === 2, right = q === 1 || q === 4; return ur ? (up ? "اوپر " : "نیچے ") + (right ? "دائیں " : "بائیں ") + ty[1] : (up ? "Upper " : "Lower ") + (right ? "right " : "left ") + ty[0]; }
+  function numOf(n) { return st.num === "uni" ? UNI[n] : n; }
+  function toothLabel(n, withNum) { var nm = toothName(n, lang() === "ur"); return withNum ? nm + " (" + numOf(n) + ")" : nm; }
+  function namesOf(list) { return list.slice().sort(function (a, b) { return a - b; }).map(function (n) { return toothLabel(n, true); }); }
   function chart() {
-    var act = st.active, sel = (st.teeth[act] || []), W = 640, w = 36, g = 4, out = '<svg class="teeth-svg" viewBox="0 0 ' + W + ' 150" role="group" aria-label="' + esc(X("Tooth chart", "دانتوں کا چارٹ")) + '">';
-    var top = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28], bot = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
-    function row(arr, y) { arr.forEach(function (n, k) { var x = 10 + k * (w + g) + (k >= 8 ? 14 : 0), on = sel.indexOf(n) > -1, lab = st.num === "uni" ? UNI[n] : n; out += '<g class="tooth' + (on ? " on" : "") + '" data-t="' + n + '" tabindex="0" role="checkbox" aria-checked="' + on + '" aria-label="' + esc(X("Tooth ", "دانت ") + lab) + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="44" rx="10"/><text x="' + (x + w / 2) + '" y="' + (y + 27) + '">' + lab + "</text></g>"; }); }
-    row(top, 16); row(bot, 84); out += '<text x="' + W / 2 + '" y="10" style="font-size:10px;text-anchor:middle;fill:#678">' + esc(X("Upper jaw", "اوپر کا جبڑا")) + '</text><text x="' + W / 2 + '" y="146" style="font-size:10px;text-anchor:middle;fill:#678">' + esc(X("Lower jaw", "نیچے کا جبڑا")) + "</text></svg>";
-    return out;
+    var D = window.BDC_TEETH; if (!D) return '<p class="est-empty">' + esc(X("Loading tooth chart…", "دانتوں کا چارٹ لوڈ ہو رہا ہے…")) + "</p>";
+    var sel = (st.teeth[st.active] || []), G = 6, MID = 16, rows = [[18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28], [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38]], Y = [30, 196], TH = 110, VW = 0, midX = 0, out = "";
+    rows.forEach(function (r, ri) { var x = 8; r.forEach(function (n, k) { var t = D.t[n], w = t.w; if (k === 8) { midX = x - G / 2 + MID / 2; x += MID; } var on = sel.indexOf(n) > -1, nm = toothLabel(n, st.showNum), y = Y[ri], cy = ri ? y + TH + 8 : y - 8;
+      out += '<g class="tooth' + (on ? " on" : "") + '" data-t="' + n + '" tabindex="0" role="checkbox" aria-checked="' + on + '" aria-label="' + esc(nm) + '"><title>' + esc(nm) + '</title><rect class="hl" x="' + (x - 3) + '" y="' + (y - 4) + '" width="' + (w + 6) + '" height="' + (TH + 8) + '" rx="12"/><g transform="translate(' + x + "," + y + ')" pointer-events="none">' + t.svg + '</g><rect class="hit" x="' + (x - 3) + '" y="' + (y - 4) + '" width="' + (w + 6) + '" height="' + (TH + 8) + '" rx="12"/>' +
+        (on ? '<g class="chk" pointer-events="none"><circle cx="' + (x + w / 2) + '" cy="' + cy + '" r="9"/><path d="M' + (x + w / 2 - 4.5) + " " + cy + 'l3 3 6-6"/></g>' : "") + (st.showNum ? '<text class="num" x="' + (x + w / 2) + '" y="' + (ri ? y - 8 : y + TH + 16) + '">' + numOf(n) + "</text>" : "") + "</g>"; x += w + G; VW = Math.max(VW, x); }); });
+    VW += 4;
+    return '<svg class="teeth-svg" viewBox="0 0 ' + VW + ' 330" role="group" aria-label="' + esc(X("Tooth chart", "دانتوں کا چارٹ")) + '"><defs>' + D.defs + '</defs><line class="midl" x1="' + midX + '" y1="20" x2="' + midX + '" y2="320"/>' +
+      '<text class="lab" x="' + midX / 2 + '" y="14">◄ ' + esc(X("Your right", "آپ کا دایاں")) + '</text><text class="lab" x="' + (midX + (VW - midX) / 2) + '" y="14">' + esc(X("Your left", "آپ کا بایاں")) + ' ►</text>' +
+      '<text class="lab big" x="10" y="' + (Y[0] + TH + 36) + '" style="text-anchor:start">' + esc(X("Upper jaw", "اوپر کا جبڑا")) + '</text><text class="lab big" x="10" y="' + (Y[1] - 20) + '" style="text-anchor:start">' + esc(X("Lower jaw", "نیچے کا جبڑا")) + "</text>" + out + "</svg>";
   }
-
   /* ----- rule-based guide (no AI service; simple keyword matching, EN + Urdu + Roman Urdu) ----- */
   var RULES = [
     [/cavity|hole|decay|sweet|sensitiv|keera|keeda|sorakh|کیویٹی|سوراخ|کیڑ|حساس|ٹھنڈا|گرم/i, ["filling"], "Looks like it could be a cavity or sensitivity — often a filling.", "یہ کیویٹی یا حساسیت لگتی ہے — اکثر فلنگ ہوتی ہے۔"],
@@ -48,9 +56,9 @@
     if (!st.active || !tl.some(function (i) { return i.id === st.active; })) st.active = tl.length ? tl[0].id : "";
     var h = '<div class="est"><div>';
     h += '<div class="est-card"><h2>1. ' + esc(X("Tell us what bothers you (optional)", "اپنا مسئلہ لکھیں (اختیاری)")) + '</h2><textarea id="gTxt" rows="2" style="width:100%;padding:10px;border:1px solid #bcd3e6;border-radius:10px;font:inherit" placeholder="' + esc(X("e.g. pain with cold drinks, a broken tooth, bleeding gums…", "مثلاً ٹھنڈے سے درد، ٹوٹا دانت، مسوڑھوں سے خون…")) + '"></textarea><div id="gOut" aria-live="polite"></div><p class="warn-note">' + esc(X("A simple helper that suggests treatments from your words. It is not a diagnosis and not an AI doctor.", "یہ آپ کے الفاظ سے علاج تجویز کرنے والا سادہ مددگار ہے۔ یہ تشخیص نہیں اور نہ AI ڈاکٹر۔")) + "</p></div>";
-    if (tl.length) h += '<div class="est-card" style="margin-top:14px"><h2>2. ' + esc(X("Mark teeth (optional)", "دانت نشان زد کریں (اختیاری)")) + '</h2><div class="est-in"><label>' + esc(X("Mark teeth for:", "اس علاج کے لیے دانت:")) + '<select id="actSel">' + tl.map(function (i) { return '<option value="' + i.id + '"' + (i.id === st.active ? " selected" : "") + ">" + esc(T(i.name)) + "</option>"; }).join("") + '</select></label><div><span class="seg" role="group" aria-label="' + esc(X("Numbering", "نمبرنگ")) + '"><button type="button" data-n="fdi" class="' + (st.num === "fdi" ? "on" : "") + '">FDI</button><button type="button" data-n="uni" class="' + (st.num === "uni" ? "on" : "") + '">1–32</button></span></div></div><div class="teeth-wrap">' + chart() + '</div><p class="warn-note">' + esc(X("Tap a tooth to add or remove it. If you are not sure which tooth, skip this and use the + buttons below.", "دانت پر ٹیپ کر کے شامل/ہٹائیں۔ یقین نہ ہو تو یہ چھوڑ کر نیچے + بٹن استعمال کریں۔")) + "</p></div>";
+    if (tl.length) h += '<div class="est-card" style="margin-top:14px"><h2>2. ' + esc(X("Mark teeth (optional)", "دانت نشان زد کریں (اختیاری)")) + '</h2><div class="est-in"><label>' + esc(X("Mark teeth for:", "اس علاج کے لیے دانت:")) + '<select id="actSel">' + tl.map(function (i) { return '<option value="' + i.id + '"' + (i.id === st.active ? " selected" : "") + ">" + esc(T(i.name)) + "</option>"; }).join("") + '</select></label><div><label class="chk"><input type="checkbox" id="showNum"' + (st.showNum ? " checked" : "") + '> ' + esc(X("Show tooth numbers", "دانتوں کے نمبر دکھائیں")) + '</label>' + (st.showNum ? '<span class="seg" role="group" aria-label="' + esc(X("Numbering", "نمبرنگ")) + '"><button type="button" data-n="fdi" class="' + (st.num === "fdi" ? "on" : "") + '">FDI</button><button type="button" data-n="uni" class="' + (st.num === "uni" ? "on" : "") + '">1–32</button></span>' : "") + '</div></div><div class="teeth-wrap">' + chart() + '</div><p class="warn-note">' + esc(X("Tap a tooth to select it (tap again to remove). Hold your finger on a tooth or hover to see its name. Not sure which tooth? Skip this and use the + buttons below.", "دانت پر ٹیپ کر کے شامل/ہٹائیں۔ یقین نہ ہو تو یہ چھوڑ کر نیچے + بٹن استعمال کریں۔")) + "</p></div>";
     h += '<div class="est-card" style="margin-top:14px"><h2>3. ' + esc(X("Choose treatments", "علاج منتخب کریں")) + "</h2>" + it.map(function (i) {
-      var q = qtyOf(i), tt = (st.teeth[i.id] || []).map(function (n) { return st.num === "uni" ? UNI[n] : n; }).join(", ");
+      var q = qtyOf(i), tt = namesOf(st.teeth[i.id] || []).join(", ");
       return '<div class="est-row"><div class="nm"><b>' + esc(T(i.name)) + "</b><small>" + esc(rangeText(i.min, Math.max(i.min, i.max), i.open)) + " · " + esc(T(i.unit)) + (tt ? " · " + esc(X("Teeth", "دانت")) + ": " + esc(tt) : "") + '</small></div><div class="stepper"><button type="button" data-d="-1" data-id="' + i.id + '" aria-label="' + esc(X("Less ", "کم ") + T(i.name)) + '">−</button><output aria-live="polite">' + q + '</output><button type="button" data-d="1" data-id="' + i.id + '" aria-label="' + esc(X("More ", "زیادہ ") + T(i.name)) + '">+</button></div></div>';
     }).join("") + "</div></div>";
     h += '<aside class="est-sum"><div class="est-card"><h2>' + esc(X("Your estimate", "آپ کا تخمینہ")) + "</h2>";
@@ -67,12 +75,13 @@
     function tg(e) { var g = e.target.closest(".tooth"); if (!g) return; var n = +g.dataset.t, a = st.teeth[st.active] || [], k = a.indexOf(n); if (k > -1) a.splice(k, 1); else if (a.length + (+st.extra[st.active] || 0) < 32) a.push(n); st.teeth[st.active] = a; save(); render(); }
     var sv = $(".teeth-svg"); if (sv) { sv.addEventListener("click", tg); sv.addEventListener("keydown", function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); tg(e); var el = root.querySelector('.tooth[data-t="' + e.target.closest(".tooth").dataset.t + '"]'); if (el) el.focus(); } }); }
     var as = $("#actSel"); if (as) as.onchange = function () { st.active = as.value; save(); render(); };
+    var sn = $("#showNum"); if (sn) sn.onchange = function () { st.showNum = sn.checked; save(); render(); };
     root.querySelectorAll("[data-n]").forEach(function (b) { b.onclick = function () { st.num = b.dataset.n; save(); render(); }; });
     var gt = $("#gTxt"); gt.value = st.guide || ""; function gd() { st.guide = gt.value; var g = guide(gt.value), o = $("#gOut"); if (!gt.value.trim()) { o.innerHTML = ""; return; } if (!g.hits.length) { o.innerHTML = '<p class="warn-note">' + esc(X("We could not match that. Pick treatments below, or book a check-up and the dentist will advise.", "یہ نہیں سمجھ سکے۔ نیچے علاج چنیں یا چیک اپ بک کریں، ڈاکٹر مشورہ دے گا۔")) + "</p>"; return; }
       o.innerHTML = g.hits.map(function (r) { return '<div class="f-card"><p>' + esc(X(r[2], r[3])) + '</p><div class="f-links">' + r[1].map(function (id) { var i = items().filter(function (x) { return x.id === id; })[0]; return i ? '<button type="button" class="btn btn-outline" data-add="' + id + '">+ ' + esc(T(i.name)) + "</button>" : ""; }).join("") + "</div></div>"; }).join(""); o.querySelectorAll("[data-add]").forEach(function (b) { b.onclick = function () { add(b.dataset.add); }; }); }
     gt.oninput = function () { gd(); save(); }; gd();
     [["#pName", "name"], ["#pPhone", "phone"], ["#pAge", "age"], ["#pGen", "gender"], ["#pNote", "note"]].forEach(function (p) { var e = $(p[0]); e.oninput = e.onchange = function () { st.p[p[1]] = e.value; save(); }; });
-    $("#bReset").onclick = function () { if (confirm(X("Clear this estimate?", "یہ تخمینہ صاف کریں؟"))) { st = { qty: {}, teeth: {}, extra: {}, active: "", num: st.num, p: { name: "", phone: "", age: "", gender: "", note: "" }, no: "" }; save(); render(); } };
+    $("#bReset").onclick = function () { if (confirm(X("Clear this estimate?", "یہ تخمینہ صاف کریں؟"))) { st = { qty: {}, teeth: {}, extra: {}, active: "", num: st.num, showNum: st.showNum, p: { name: "", phone: "", age: "", gender: "", note: "" }, no: "" }; save(); render(); } };
     $("#bPrint").onclick = function () { window.print(); };
     $("#bPdf").onclick = function () { makePdf().then(function (f) { download(f); msg(X("PDF saved to your device.", "PDF آپ کے آلے میں محفوظ ہو گئی۔")); }).catch(function (e) { msg(X("Could not make the PDF — use Print and choose “Save as PDF”.", "PDF نہیں بن سکی — پرنٹ دبا کر “Save as PDF” چنیں۔")); }); };
     $("#bWa").onclick = sendWa;
@@ -83,7 +92,7 @@
   function summaryText() {
     var r = compute(), L = ["*" + T(C.name) + "*", X("Treatment estimate request", "علاج کے تخمینے کی درخواست") + " — " + number(), ""];
     if (st.p.name) L.push(X("Name", "نام") + ": " + st.p.name); if (st.p.phone) L.push("WhatsApp: " + st.p.phone); if (st.p.age || st.p.gender) L.push(X("Age/Gender", "عمر/جنس") + ": " + [st.p.age, st.p.gender].filter(Boolean).join(" / "));
-    L.push(""); r.rows.forEach(function (x) { var tt = (st.teeth[x.i.id] || []); L.push("• " + T(x.i.name) + " × " + x.q + " = " + rangeText(x.lo, x.hi, false) + (tt.length ? " (" + X("teeth", "دانت") + " " + tt.join(",") + ")" : "")); });
+    L.push(""); r.rows.forEach(function (x) { var tt = (st.teeth[x.i.id] || []); L.push("• " + T(x.i.name) + " × " + x.q + " = " + rangeText(x.lo, x.hi, false) + (tt.length ? " (" + namesOf(tt).join("; ") + ")" : "")); });
     L.push("", X("Total (approx.)", "کل (تقریباً)") + ": " + rangeText(r.lo, r.hi, r.open)); if (st.p.note) L.push(X("Note", "نوٹ") + ": " + st.p.note);
     L.push("", "_" + T(C.estimator.disclaimer) + "_"); return L.join("\n");
   }
@@ -121,10 +130,10 @@
         tx(X("Treatment", "علاج"), cName, y, { sz: 24, w: 700 }); tx(X("Qty", "تعداد"), cQ, y, { sz: 24, w: 700, al: "center" }); tx(X("Approx. cost", "تقریبی خرچ"), cR, y, { sz: 24, w: 700, al: ur ? "left" : "right" }); y += 46; }
       th();
       res.rows.forEach(function (r) {
-        var nm = T(r.i.name), tt = (st.teeth[r.i.id] || []), sub = T(r.i.unit) + (tt.length ? " · " + X("teeth", "دانت") + " " + tt.join(", ") : ""), lines = wrap(nm, 520, 25, 600), hh = lines.length * 34 + 30 + 16;
+        var nm = T(r.i.name), tt = (st.teeth[r.i.id] || []), sub = T(r.i.unit) + (tt.length ? " · " + X("Teeth", "دانت") + ": " + namesOf(tt).join("; ") : ""), lines = wrap(nm, 520, 25, 600), sl = wrap(sub, PW - 2 * M - 700 + 520 - 40, 20, 400), hh = lines.length * 34 + sl.length * 28 + 20;
         if (y + hh > PH - 420) { np(); y = M + 20; th(); }
         var cName = ur ? PW - M - 14 : M + 14, cQ = ur ? 640 : 600, cR = ur ? M + 14 : PW - M - 14;
-        lines.forEach(function (l, k) { tx(l, cName, y + k * 34, { sz: 25, w: 600 }); }); tx(sub, cName, y + lines.length * 34 - 4 + 4, { sz: 20, c: "#566B80" });
+        lines.forEach(function (l, k) { tx(l, cName, y + k * 34, { sz: 25, w: 600 }); }); sl.forEach(function (l, k) { tx(l, cName, y + lines.length * 34 + k * 28 - 2, { sz: 20, c: "#566B80" }); });
         tx(String(r.q), cQ, y, { sz: 26, al: "center" }); cx.direction = "ltr"; tx(rangeText(r.lo, r.hi, false), cR, y, { sz: 24, al: ur ? "left" : "right" }); cx.direction = ur ? "rtl" : "ltr";
         y += hh; cx.strokeStyle = "#dbe7f2"; cx.beginPath(); cx.moveTo(M, y - 28); cx.lineTo(PW - M, y - 28); cx.stroke();
       });

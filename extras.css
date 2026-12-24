@@ -56,13 +56,11 @@ html[dir=rtl] .checklist li{padding:8px 32px 8px 0}html[dir=rtl] .steps li{paddi
 .est-row .nm{flex:1;min-width:0}.est-row small{display:block;opacity:.75}
 .stepper{display:inline-flex;align-items:center;gap:4px}.stepper button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--primary,#0470B5);background:#fff;color:var(--primary,#0470B5);font-size:1.2rem;cursor:pointer;line-height:1}.stepper output{min-width:28px;text-align:center;font-weight:700}
 .total{font-size:1.5rem;font-weight:800;color:var(--primary-dark,#035a91)}
-.teeth-wrap{overflow-x:auto}.teeth-svg{width:100%;max-width:640px;display:block;margin:auto}
-.tooth{cursor:pointer}.tooth rect{fill:#fff;stroke:#7aa7c7;stroke-width:1.5}.tooth text{font-size:11px;fill:#244;pointer-events:none;text-anchor:middle}.tooth.on rect{fill:var(--primary,#0470B5);stroke:#035a91}.tooth.on text{fill:#fff}.tooth:focus{outline:none}.tooth:focus-visible rect{stroke:#FFB703;stroke-width:3}
 .est-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.est-in input,.est-in select,.est-in textarea{width:100%;padding:10px;border:1px solid #bcd3e6;border-radius:10px;font:inherit}
 .est-actions{display:grid;gap:8px;margin-top:12px}.est-empty{text-align:center;padding:18px;opacity:.8}
 .seg{display:inline-flex;border:1.5px solid var(--primary,#0470B5);border-radius:999px;overflow:hidden}.seg button{border:0;background:#fff;padding:6px 12px;cursor:pointer;font:inherit}.seg button.on{background:var(--primary,#0470B5);color:#fff}
 .price-print-btn{margin:8px 0}
-@media (max-width:820px){.est{grid-template-columns:1fr}.est-sum{position:static}.bdc-tools{bottom:92px}}
+@media (max-width:820px){.est{grid-template-columns:minmax(0,1fr)}.est-sum{position:static}.bdc-tools{bottom:92px}}
 @media print{.site-header,#siteFooter,.bdc-tools,.notice-bar,.emg-strip,.mobile-bar,.no-print{display:none!important}body{background:#fff;color:#000}.print-only{display:block!important}.est-card{border:1px solid #999;box-shadow:none}}
 .print-only{display:none}
 .guard-hide{display:none!important}
@@ -73,3 +71,12 @@ html[data-dark="1"] .stat,html[data-dark="1"] .fac,html[data-dark="1"] .float-ca
 html[data-dark="1"] .stat b{color:#8fd0ff}html[data-dark="1"] .stat span{color:#b8c9db}
 html[data-hero=image] .hero-grid{position:static}html[data-hero=image] .hero-grid>div:first-child{position:relative;z-index:1}
 html[data-hero=image] .hero::before{z-index:0}
+/* realistic tooth chart */
+.teeth-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.teeth-svg{min-width:640px;width:100%;max-width:900px;display:block;margin:auto}
+.tooth{cursor:pointer;outline:none}.tooth .hl{fill:var(--primary,#0470B5);opacity:0;stroke:none}.tooth .hit{fill:#fff;fill-opacity:.001;stroke:none}
+.tooth:hover .hl{opacity:.1}.tooth.on .hl{opacity:.24;stroke:var(--primary,#0470B5);stroke-width:3}.tooth:focus-visible .hl{opacity:.2;stroke:#FFB703;stroke-width:3.5}
+.tooth .chk circle{fill:var(--primary,#0470B5);stroke:#fff;stroke-width:2}.tooth .chk path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tooth text.num{font-size:12px;font-weight:700;fill:#456;text-anchor:middle;pointer-events:none}.teeth-svg .lab{font-size:12px;fill:#4A5B6C;text-anchor:middle;font-weight:600}.teeth-svg .lab.big{font-size:13px;fill:#0B2A4A}.teeth-svg .midl{stroke:#9bb7cf;stroke-dasharray:4 4}
+html[data-dark="1"] .teeth-svg .lab{fill:#b8c9db}html[data-dark="1"] .teeth-svg .lab.big{fill:#fff}
+label.chk{display:flex;gap:8px;align-items:center}
+.est>*{min-width:0}
