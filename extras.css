@@ -86,3 +86,11 @@ label.chk{display:flex;gap:8px;align-items:center}
 .upl-hp{position:absolute;inset-inline-start:-9999px;height:0;overflow:hidden}.upl-consent{margin:10px 0}.upl-priv{font-size:.9rem;margin-bottom:10px}.upl-msg{margin-top:8px;min-height:20px}.upl-msg .err{color:#b3261e}
 .upl-ok{background:#E7F7EE;border-radius:14px;padding:14px;color:#0b3d22}.upl-code{font-size:1.6rem;font-weight:800;letter-spacing:.06em;margin:6px 0}
 html[data-dark="1"] .upl-ok{background:#12351f;color:#d6f5e2}
+
+/* booking/estimate fixes: language switch, selection states, booking photos */
+.langsw{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:0 0 10px;font-size:.9rem;color:#4A5B6C}.langsw button{border:1.5px solid var(--primary,#0470B5);background:#fff;color:var(--primary,#0470B5);border-radius:999px;padding:6px 16px;min-height:38px;font:inherit;font-weight:700;cursor:pointer}.langsw button.on{background:var(--primary,#0470B5);color:#fff}
+.tooth.other .hl{opacity:.16;stroke:var(--primary,#0470B5);stroke-width:2;stroke-dasharray:5 3}.tooth.other .chk circle{fill:#5b8db3}
+.tooth.pend .hl{fill:#F59E0B;opacity:.3;stroke:#D97706;stroke-width:3}.tooth.pend .chk circle{fill:#D97706}
+.est-row.act{background:#EAF5FD;border-radius:10px;outline:2px solid var(--primary,#0470B5)}.est-row .pick{margin-top:6px;padding:6px 12px;min-height:36px;font-size:.85rem}
+.bk-photos{border:1.5px dashed #9cc3e0;border-radius:14px;padding:14px;margin:0 0 16px;background:#F6FBFF}.bk-photos h4{margin:0 0 6px}.bk-photos .upl-drop{display:block}.bk-photos .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.bk-lang{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.bk-lang select{padding:8px;border-radius:10px;border:1px solid #bcd3e6;font:inherit}
