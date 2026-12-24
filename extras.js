@@ -50,7 +50,7 @@
     if (doc.body.hasAttribute("data-noboot")) return; var f = C.features || {}, h = doc.getElementById("bdcTools"); if (h) h.remove();
     var w = doc.createElement("div"); w.id = "bdcTools"; w.className = "bdc-tools";
     var h2 = "";
-    if (f.quickActions !== false) h2 += '<a class="tl-btn qa" style="background:#1FA855;display:grid;place-items:center;text-decoration:none" href="https://wa.me/923070745426" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a><a class="tl-btn qa" style="display:grid;place-items:center;text-decoration:none" href="tel:' + C.phones[0].tel + '" aria-label="' + esc(X("Call the clinic", "کلینک کو کال کریں")) + '">📞</a>';
+    if (f.quickActions !== false) h2 += '<a class="tl-btn qa" style="display:grid;place-items:center;text-decoration:none" href="tel:' + C.phones[0].tel + '" aria-label="' + esc(X("Call the clinic", "کلینک کو کال کریں")) + '">📞</a>';
     if (f.backToTop !== false) h2 += '<button type="button" id="btTop" class="tl-btn top" aria-label="' + esc(X("Back to top", "اوپر جائیں")) + '" hidden>↑</button>';
     if (f.a11yToolbar !== false) h2 += '<button type="button" id="btA11y" class="tl-btn" aria-expanded="false" aria-controls="a11yPanel" aria-label="' + esc(X("Accessibility options", "رسائی کے اختیارات")) + '">Aa</button>' +
       '<div id="a11yPanel" class="a11y-panel" hidden><b>' + esc(X("Make it easier to read", "پڑھنا آسان بنائیں")) + '</b><div class="row"><button type="button" data-a="-">A−</button><button type="button" data-a="+">A+</button><button type="button" data-a="0">' + esc(X("Reset", "ری سیٹ")) + '</button></div>' +

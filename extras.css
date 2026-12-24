@@ -71,3 +71,5 @@ body.print-form #pageBody>*:not(#pform){display:none!important}
 @media (max-width:820px){.tl-btn.qa{display:none!important}}
 html[data-dark="1"] .stat,html[data-dark="1"] .fac,html[data-dark="1"] .float-card,html[data-dark="1"] .est-row,html[data-dark="1"] .steps li{background:#17263B;color:#E6EEF7}
 html[data-dark="1"] .stat b{color:#8fd0ff}html[data-dark="1"] .stat span{color:#b8c9db}
+html[data-hero=image] .hero-grid{position:static}html[data-hero=image] .hero-grid>div:first-child{position:relative;z-index:1}
+html[data-hero=image] .hero::before{z-index:0}
