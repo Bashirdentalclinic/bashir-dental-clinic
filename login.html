@@ -30,8 +30,7 @@
   <button type="button" class="btn ghost" id="btnGeo" hidden>📍 Check my location / میری لوکیشن چیک کریں</button>
   <div id="emBox"><label for="em">Admin Gmail / ایڈمن جی میل</label><input type="email" id="em" name="email" form="formPw" autocomplete="username" placeholder="admin e-mail address" required></div>
   <div id="stepLink" hidden>
-    <div class="geo bad"><b>Extra check needed (you are not at the clinic).</b> Step 1 of 2: we send a one-time sign-in link to the admin Gmail <b class="maskA"></b> (type it in the box below first). Open it on this phone/computer, then come back for Step 2 (password).</div>
-    <button type="button" class="btn primary" id="btnSendLink">✉ Send me the sign-in link</button>
+    <div class="geo bad"><b>Sign-in is limited to the clinic and trusted devices.</b> You are outside the allowed area and this device is not trusted. Sign in once from the clinic (or ask the owner to switch the location check off in Website Settings), tick “Trust this device”, and it will work here afterwards.</div>
   </div>
   <div id="stepPw" hidden>
     <div class="tabs2" id="mtabs" role="tablist"></div>
@@ -42,12 +41,10 @@
     </form>
     <button type="button" class="btn ghost" id="btnForget" hidden>Forget this trusted device / اس ڈیوائس کو بھلا دیں</button>
     <div id="pGoogle" hidden><p class="sub">Sign in with the admin’s Google account (<b class="maskA"></b>). Any other Google account is refused.</p><button type="button" class="btn primary" id="btnGoogle">Sign in with Google</button></div>
-    <div id="pLink" hidden><p class="sub">No password needed: we e-mail a one-time link to <b class="maskA"></b>.</p><button type="button" class="btn primary" id="btnLink2">✉ Send sign-in link</button></div>
     <div id="pForgot" hidden>
       <p class="sub"><b>Forgot the password?</b> Use these, in this order:</p>
       <button type="button" class="btn primary" id="btnReset">1. E-mail me a password-reset link</button>
       <button type="button" class="btn ghost" id="btnGoogle2">2. Sign in with Google instead</button>
-      <button type="button" class="btn ghost" id="btnLink3">3. Sign in with an e-mail link</button>
       <a class="btn ghost" id="btnWa" target="_blank" rel="noopener" style="text-decoration:none;display:flex">4. Ask for help on WhatsApp (manual request, not an OTP)</a>
       <small class="hint">5. Last resort: the owner of the Firebase project resets the password in the Firebase console (Authentication → Users). See the guide.</small>
     </div>

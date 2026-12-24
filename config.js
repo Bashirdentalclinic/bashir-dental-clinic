@@ -178,7 +178,7 @@ window.CLINIC.theme = Object.assign({ preset: "poster" }, window.CLINIC_THEMES.p
 
 /* ---- Staff login (see login.html). geofence = optional "be near the clinic" check (a convenience only; real security is the Firebase sign-in).
         lat/lng = decoded from the Plus Code F28P+F24 (Faqir Wali), verified with the open-location-code algorithm. ---- */
-window.CLINIC.staffLogin = { geofence: true, radiusM: 100, maxAccuracyM: 150, lat: 29.4661375, lng: 73.0350781 };
+window.CLINIC.staffLogin = { geofence: false, radiusM: 100, maxAccuracyM: 150, lat: 29.4661375, lng: 73.0350781 };
 
 /* ---- Notice bar (top of every page; holiday / timing change / announcement) and emergency banner ---- */
 window.CLINIC.notice = { on: false, text: { en: "", ur: "" }, link: "", tone: "info" };       // tone: info | warn
@@ -189,8 +189,8 @@ window.CLINIC.features = { quickActions: true, backToTop: true, a11yToolbar: tru
 
 /* ---- Layout / design (a "design" = colours + fonts + shapes + hero + header). Changed in Website Settings → Design. ---- */
 window.CLINIC.layout = { design: "classic", hero: "split", header: "light", radius: 18, cards: "soft", fontEn: "Poppins", fontUr: "Noto Naskh Arabic",
-  order: ["hero", "stats", "services", "finder", "treatments", "facilities", "videos", "why", "prices", "doctor", "timings", "gallery", "reviews", "faq", "social", "cta"], hidden: {} };
-window.CLINIC_SECTIONS = { hero: "Hero / ہیرو", stats: "Highlights / نمایاں باتیں", services: "Core services / خدمات", finder: "Problem finder / مسئلہ تلاش", treatments: "Treatments overview / علاج", facilities: "Why choose us / سہولتیں", videos: "Watch how it is done / ویڈیوز",
+  order: ["hero", "poster", "stats", "services", "finder", "treatments", "facilities", "videos", "why", "prices", "doctor", "timings", "gallery", "reviews", "faq", "social", "cta"], hidden: {} };
+window.CLINIC_SECTIONS = { hero: "Hero / ہیرو", poster: "Clinic poster / کلینک پوسٹر", stats: "Highlights / نمایاں باتیں", services: "Core services / خدمات", finder: "Problem finder / مسئلہ تلاش", treatments: "Treatments overview / علاج", facilities: "Why choose us / سہولتیں", videos: "Watch how it is done / ویڈیوز",
   why: "Painless dentistry / تعارف", prices: "Prices / ریٹ", doctor: "Dentists / ڈاکٹر", timings: "Timings & map / اوقات", gallery: "Inside the clinic / گیلری", reviews: "Reviews / رائے", faq: "FAQ / سوالات", social: "Follow & review / سوشل", cta: "Booking banner / بکنگ" };
 window.CLINIC_FONTS = { Poppins: "Poppins:wght@400;500;600;700;800", Nunito: "Nunito:wght@400;600;700;800", "Playfair Display": "Playfair+Display:wght@500;600;700;800", Montserrat: "Montserrat:wght@400;500;600;700;800", Quicksand: "Quicksand:wght@500;600;700", Inter: "Inter:wght@400;500;600;700" };
 window.CLINIC_FONTS_UR = { "Noto Naskh Arabic": "Noto+Naskh+Arabic:wght@400;600;700", "Amiri": "Amiri:wght@400;700", "Noto Kufi Arabic": "Noto+Kufi+Arabic:wght@400;600;700", "Noto Nastaliq Urdu": "Noto+Nastaliq+Urdu:wght@400;600;700" };

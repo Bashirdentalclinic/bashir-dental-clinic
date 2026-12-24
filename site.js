@@ -106,12 +106,12 @@
     if (h) {
       h.className = "site-header";
       h.innerHTML =
-        '<div class="topbar"><div class="wrap"><span class="tb-hide">' + icon("pin", "") .replace("<svg", '<svg width="13" height="13" style="vertical-align:-2px"') + " " + esc(L(C.address)) + '</span><span>' + phoneLinks() + "</span></div></div>" +
+        '<div class="topbar"><div class="wrap"><span class="tb-hide">' + icon("pin", "") .replace("<svg", '<svg width="13" height="13" style="vertical-align:-2px"') + " " + esc(L(C.address)) + '</span><span>' + phoneLinks() + '</span><span class="tb-social">' + C.social.map(function (s) { return '<a href="' + s.url + '" target="_blank" rel="noopener" aria-label="' + s.label + '" title="' + s.label + '">' + sIcon(s.id) + "</a>"; }).join("") + "</span></div></div>" +
         '<div class="nav"><a href="index.html" class="brand"><img src="assets/logo.png" width="46" height="46" alt="' + esc(t("alt.logo", "Bashir Dental Clinic logo")) + '"><span>' + esc(L(C.name)) + "</span></a>" +
         '<nav class="nav-links" id="navLinks" aria-label="' + esc(t("nav.main", "Main")) + '">' +
         nav.map(function (n) { return '<a href="' + n[0] + '"' + (n[0] === page ? ' class="active" aria-current="page"' : "") + ">" + esc(t(n[1], n[2])) + "</a>"; }).join("") +
         '<a href="tel:' + C.phones[0].tel + '" class="nav-call">' + C.phones[0].label + "</a></nav>" +
-        '<div class="nav-tools"><button type="button" class="lang-btn" id="langBtn" aria-label="' + (lang === "ur" ? "Switch to English" : "اردو میں دیکھیں") + '">' + (lang === "ur" ? "English" : "اردو") + "</button>" +
+        '<div class="nav-tools"><a href="login.html" class="staff-link" aria-label="Staff login" title="Staff login">&#128274; ' + esc(t("nav.staff", "Staff")) + '</a><button type="button" class="lang-btn" id="langBtn" aria-label="' + (lang === "ur" ? "Switch to English" : "اردو میں دیکھیں") + '">' + (lang === "ur" ? "English" : "اردو") + "</button>" +
         '<a href="contact.html#booking" class="nav-cta">' + esc(t("nav.book", "Book Appointment")) + "</a>" +
         '<button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="' + esc(t("nav.menu", "Menu")) + '">' + icon("menu", "") .replace("<svg", '<svg width="24" height="24"') + "</button></div></div>";
       document.getElementById("langBtn").addEventListener("click", function () { setLang(lang === "ur" ? "en" : "ur"); });
@@ -123,7 +123,7 @@
       f.className = "site-footer";
       f.innerHTML = '<div class="wrap"><div class="footer-grid">' +
         '<div><a href="index.html" class="brand"><img src="assets/logo.png" width="46" height="46" alt="" loading="lazy"><span>' + esc(L(C.name)) + '</span></a><p class="tag-line">' + esc(t("foot.tag", "“We make you smile” — comprehensive dental care for the whole family, delivered with honesty and patience.")) + "</p>" +
-        '<div class="social">' + C.social.map(function (s) { return '<a href="' + s.url + '" target="_blank" rel="noopener" aria-label="' + s.label + '">' + sIcon(s.id) + "</a>"; }).join("") + "</div>" +
+        '<div class="social">' + C.social.map(function (s) { return '<a href="' + s.url + '" target="_blank" rel="noopener" aria-label="' + s.label + '">' + sIcon(s.id) + "</a>"; }).join("") + '</div><div class="footer-social-links">' + C.social.map(function (s) { return '<a href="' + s.url + '" target="_blank" rel="noopener">' + s.label + "</a>"; }).join("") + "</div>" +
         '<div style="margin-top:14px">' + '<a class="btn btn-primary" href="' + C.googleReview + '" target="_blank" rel="noopener">★ ' + esc(t("rvg", "Review us on Google")) + "</a></div></div>" +
         "<div><h4>" + esc(t("foot.links", "Quick Links")) + "</h4><ul>" + nav.map(function (n) { return '<li><a href="' + n[0] + '">' + esc(t(n[1], n[2])) + "</a></li>"; }).join("") + "</ul></div>" +
         "<div><h4>" + esc(t("foot.services", "Services")) + '</h4><ul class="foot-svc">' + C.categories.map(function (c) { return '<li><a href="services.html">' + esc(L(c.title)) + "</a></li>"; }).join("") + "</ul></div>" +
@@ -143,7 +143,7 @@
 
 
   // ---- treatments / team helpers ----
-  var PHOTOS = { checkup: "xray-review", braces: "aligner", extraction: "treatment" };
+  var PHOTOS = { checkup: "xray-patient", braces: "aligner", extraction: "treatment", implants: "implant-model", crown: "implant-model", veneers: "implant-model", scaling: "dental-exam", filling: "dental-exam", rct: "dental-exam", gum: "dental-exam", kids: "toothbrush", whitening: "toothbrush", dentures: "dentist-tools", emergency: "consultation" };
   function visTreatments() { return (C.treatments || []).filter(function (x) { return x.show !== false; }); }
   function priceTag(x) { var p = x.price; if (!p) return '<span class="tag">' + esc(t("ask", "Price confirmed at clinic")) + "</span>"; return '<span class="tag">' + esc(t("from", "from Rs") + " " + p.from + (p.to ? " – " + p.to : "")) + "</span>"; }
   function posterBtn(x, small) {

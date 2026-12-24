@@ -21,3 +21,12 @@ Example URL pattern: https://images.unsplash.com/<photo id>
 Clinic's own files (in `assets/`): logo, poster and the three gallery pictures were supplied by the clinic
 (taken from the previous version of this website / the owner's handoff ZIP).
 No images were taken from Google Images.
+
+Added for treatment pages (Unsplash License; Unsplash CDN photo id):
+
+| File | Unsplash CDN photo id |
+|---|---|
+| implant-model.webp | photo-1593022356769-11f762e25ed9 |
+| dental-exam.webp | photo-1606811971618-4486d14f3f99 |
+| xray-patient.webp | photo-1667133295315-820bb6481730 |
+| toothbrush.webp | photo-1609840112855-9ab5ad8f66e4 |
