@@ -54,13 +54,17 @@ function submitBooking(data, statusEl) {
 
   let msg = "🦷 Nayi Appointment Request\n\n";
   msg += "Naam: " + (data.name || "-") + "\n";
-  msg += "Phone/WhatsApp: " + (data.phone || "-") + "\n";
+  msg += "Phone/WhatsApp: " + (data.phoneFull || data.phone || "-") + "\n";
+  if (data.city) msg += "City: " + data.city + "\n";
+  if (data.address) msg += "Address: " + data.address + "\n";
   if (data.age) msg += "Age: " + data.age + "\n";
   if (data.gender) msg += "Gender: " + data.gender + "\n";
   msg += "Date: " + formatDateReadable(data.date) + "\n";
   msg += "Time: " + (data.time || "-") + "\n";
   msg += "Service: " + (data.service || data.dentist || "-") + "\n";
-  if (data.reason) msg += "Reason: " + data.reason + "\n";
+  if (data.dentist) msg += "Dentist: " + data.dentist + "\n";
+  if (data.duration) msg += "Visit length: " + data.duration + "\n";
+  if (data.reason) msg += "Problem/notes: " + data.reason + "\n";
   msg += "\n👉 Braye meherbani upar diye gaye number (" + (data.phone || "-") + ") pr patient ko WhatsApp kr k appointment confirm karein.";
 
   const waUrl = "https://wa.me/" + CLINIC_WHATSAPP + "?text=" + encodeURIComponent(msg);
@@ -70,9 +74,7 @@ function submitBooking(data, statusEl) {
   // samjhe aur popup block na kare
   const waWindow = window.open(waUrl, "_blank");
 
-  setTimeout(function () {
-    alert("⚠️ ZAROORI: WhatsApp mein jakar \"SEND\" button zaroor dabayein, warna aapki appointment request clinic tak nahi pahunchegi!");
-  }, 400);
+  setTimeout(function () { showPreparedNotice(); }, 300);
 
   if (!waWindow) {
     statusEl.innerHTML = "⚠️ <b style='color:#a33;'>WhatsApp khulne mein masla hua</b> (browser ne popup block kiya). Neeche diye button ko dobara dabayein, ya seedha is number pr WhatsApp karein: <a href='" + waUrl + "' target='_blank' style='color:#0052cc;font-weight:700;'>0307-0745426</a>";
@@ -93,4 +95,16 @@ function submitBooking(data, statusEl) {
       // Sheet save fail ho bhi jaye, WhatsApp se confirm ho jayega
     });
   }
+}
+
+
+// Honest notice: the website cannot know whether the patient pressed SEND in WhatsApp, so it says the message is only PREPARED.
+function showPreparedNotice() {
+  var ur = window.BDC && BDC.lang && BDC.lang() === "ur";
+  var old = document.getElementById("preparedNotice"); if (old) old.remove();
+  var d = document.createElement("div"); d.id = "preparedNotice"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "pnT");
+  d.style.cssText = "position:fixed;inset:0;background:rgba(5,20,40,.6);z-index:2000;display:grid;place-items:center;padding:16px";
+  d.innerHTML = '<div style="background:#fff;color:#13283D;max-width:440px;width:100%;border-radius:18px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4)" dir="' + (ur ? "rtl" : "ltr") + '"><h3 id="pnT" style="margin:0 0 8px">' + (ur ? "پیغام تیار ہے — Send دبائیں" : "Message prepared — please press Send") + '</h3><p style="margin:0 0 14px;line-height:1.6">' + (ur ? "آپ کا پیغام کلینک کے واٹس ایپ کے لیے تیار کر دیا گیا ہے — براہِ کرم <b>Send</b> دبائیں۔ آپ کی اپائنٹمنٹ ابھی <b>تصدیق شدہ نہیں</b> ہے؛ ٹیم واٹس ایپ پر آپ سے رابطہ کر کے تصدیق کرے گی۔" : "Your message has been prepared for the clinic’s WhatsApp — please press <b>Send</b>. Your appointment is <b>NOT confirmed yet</b>; the team will contact you on WhatsApp to confirm.") + '</p><button type="button" id="pnOk" style="width:100%;padding:12px;border:0;border-radius:12px;background:#0470B5;color:#fff;font:inherit;font-weight:700;cursor:pointer">' + (ur ? "ٹھیک ہے" : "OK, understood") + '</button></div>';
+  document.body.appendChild(d); var b = d.querySelector("#pnOk"); b.focus(); b.onclick = function () { d.remove(); };
+  d.addEventListener("keydown", function (e) { if (e.key === "Escape") d.remove(); });
 }

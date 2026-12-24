@@ -20,6 +20,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extras.css">
+<link rel="manifest" href="manifest.webmanifest">
 </head>
 <body data-page="contact">
 <a class="skip" href="#main">Skip to content</a>
@@ -35,6 +37,11 @@
      <div class="field" id="g-name"><label for="fName"><span data-i18n="bk.name">Full name</span> <span class="req">*</span></label><input type="text" id="fName" required autocomplete="name" placeholder="Your full name" data-i18n-ph="bk.nph" aria-describedby="e-name"><p class="err-msg" id="e-name" role="alert"><span data-i18n="bk.en">Please enter your name.</span></p></div>
      <div class="field" id="g-phone"><label for="fPhone"><span data-i18n="bk.phone">WhatsApp / phone number</span> <span class="req">*</span></label><input type="tel" id="fPhone" required inputmode="tel" autocomplete="tel" placeholder="03XX-XXXXXXX" aria-describedby="e-phone"><p class="err-msg" id="e-phone" role="alert"><span data-i18n="bk.ep">Please enter a valid phone number (at least 10 digits).</span></p></div>
     </div>
+     <div class="field-row">
+      <div class="field"><label for="fCC"><span data-i18n="bk.cc">Country code</span></label><select id="fCC" autocomplete="tel-country-code"><option value="92">Pakistan +92</option><option value="971">UAE +971</option><option value="966">Saudi Arabia +966</option><option value="44">UK +44</option><option value="1">USA / Canada +1</option><option value="968">Oman +968</option><option value="974">Qatar +974</option><option value="965">Kuwait +965</option><option value="973">Bahrain +973</option><option value="">Other (type number with +code)</option></select></div>
+      <div class="field" id="g-city"><label for="fCity"><span data-i18n="bk.city">City / residence</span> <span class="req">*</span></label><input type="text" id="fCity" required autocomplete="address-level2" placeholder="e.g. Faqirwali" data-i18n-ph="bk.cityph"></div>
+     </div>
+     <div class="field"><label for="fAddr"><span data-i18n="bk.addr">Address (optional)</span></label><input type="text" id="fAddr" autocomplete="street-address" placeholder="Street / village / landmark" data-i18n-ph="bk.addrph"></div>
     <div class="field-row">
      <div class="field"><label for="fAge"><span data-i18n="bk.age">Age</span></label><input type="number" id="fAge" min="0" max="120" inputmode="numeric" placeholder="Age" data-i18n-ph="bk.aph"></div>
      <div class="field"><label for="fGender"><span data-i18n="bk.gender">Gender</span></label><select id="fGender"><option value="Female" data-i18n="bk.g1x">Female</option><option value="Male" data-i18n="bk.g2x">Male</option><option value="Prefer not to say" data-i18n="bk.g3x">Prefer not to say</option></select></div>
@@ -43,9 +50,13 @@
      <div class="field" id="g-date"><label for="fDate"><span data-i18n="bk.date">Preferred date</span> <span class="req">*</span> <span class="hint">(<span data-i18n="bk.fri">Fri: off</span>)</span></label><input type="date" id="fDate" required aria-describedby="fDateMsg e-date"><p id="fDateMsg" class="err-msg" style="display:none;color:#B3261E"><span data-i18n="bk.fm">The clinic is closed on Friday — please choose another day.</span></p><p class="err-msg" id="e-date" role="alert"><span data-i18n="bk.ed">Please choose a date (today or later).</span></p></div>
      <div class="field" id="g-time"><label for="fTime"><span data-i18n="bk.time">Preferred time</span> <span class="req">*</span> <span class="hint" id="timeHint">(9 AM–7 PM)</span></label><input type="time" id="fTime" required min="09:00" max="19:00" aria-describedby="timeHint e-time"><p class="err-msg" id="e-time" role="alert"><span data-i18n="bk.et">Please choose a time inside clinic hours.</span></p></div>
     </div>
+     <div class="field-row">
+      <div class="field" id="g-dentist" hidden><label for="fDentist"><span data-i18n="bk.dent">Preferred dentist</span></label><select id="fDentist"></select></div>
+      <div class="field"><label for="fDur"><span data-i18n="bk.dur">Visit length</span></label><select id="fDur"><option value="">Not sure</option><option value="15–30 min">Short visit (15–30 min)</option><option value="30–60 min">Normal (30–60 min)</option><option value="60+ min">Long / procedure (60+ min)</option></select></div>
+     </div>
     <div class="field"><label for="fService"><span data-i18n="bk.svc">Service needed</span></label><select id="fService">
      <option value="General Checkup" data-i18n="bk.s1x">General Checkup</option><option value="Cosmetic Dentistry" data-i18n="bk.s2x">Cosmetic Dentistry</option><option value="Orthodontics (Braces/Aligners)" data-i18n="bk.s3x">Orthodontics (Braces/Aligners)</option><option value="Root Canal Treatment" data-i18n="bk.s4x">Root Canal Treatment</option><option value="Emergency Care" data-i18n="bk.s5x">Emergency Care</option><option value="Other" data-i18n="bk.s6x">Other</option></select></div>
-    <div class="field"><label for="fReason"><span data-i18n="bk.notes">Additional notes</span></label><textarea id="fReason" rows="3" placeholder="Tell us more about your concern (optional)" data-i18n-ph="bk.nph2"></textarea></div>
+    <div class="field"><label for="fReason"><span data-i18n="bk.notes">Problem / complaint and notes</span></label><textarea id="fReason" rows="3" placeholder="Tell us more about your concern (optional)" data-i18n-ph="bk.nph2"></textarea></div>
     <button type="submit" class="btn btn-primary" style="width:100%"><span data-i18n="bk.submit">Confirm appointment request</span></button>
     <p class="note" style="text-align:start"><span data-i18n="bk.how">WhatsApp will open with your request written for you — press SEND there to finish.</span></p>
    </form>
@@ -70,7 +81,9 @@
 <script src="config.js"></script>
 <script src="treatments-data.js"></script>
 <script src="i18n.js"></script>
+<script src="extra-data.js"></script>
 <script src="site.js"></script>
+<script src="extras.js"></script>
 <script src="script.js"></script>
 <script>
 /* Booking form — same data + same submitBooking() (script.js) as before; only validation/look improved. */
@@ -101,12 +114,15 @@
   function validate(){
     var ok=true, f=null;
     var nameBad=!document.getElementById("fName").value.trim(); setErr("g-name",nameBad); if(nameBad){ok=false;f=f||"fName";}
-    var digits=document.getElementById("fPhone").value.replace(/\D/g,""); var phBad=digits.length<10||digits.length>14; setErr("g-phone",phBad); if(phBad){ok=false;f=f||"fPhone";}
+    var digits=document.getElementById("fPhone").value.replace(/\D/g,""); var phBad=digits.length<10||digits.length>14;
+    var cityBad=!document.getElementById("fCity").value.trim(); setErr("g-city",cityBad); if(cityBad){ok=false;f=f||"fCity";} setErr("g-phone",phBad); if(phBad){ok=false;f=f||"fPhone";}
     var dBad=!dateIn.value||dateIn.value<today||dayName(dateIn.value)==="Friday"; setErr("g-date",dBad&&!(dateIn.value&&dayName(dateIn.value)==="Friday")); if(dBad){ok=false;f=f||"fDate";}
     var tBad=!dBad&&!timeOk(); if(!dateIn.value||!timeIn.value)tBad=true; setErr("g-time",tBad); if(tBad){ok=false;f=f||"fTime";}
     if(f)document.getElementById(f).focus();
     return ok;
   }
+  function fullPhone(){var d=document.getElementById("fPhone").value.replace(/[^\d+]/g,""),cc=document.getElementById("fCC").value; if(d.charAt(0)==="+")return d; d=d.replace(/^00/,""); if(!cc)return d; if(d.indexOf(cc)===0&&d.length>cc.length+8)return "+"+d; return "+"+cc+d.replace(/^0+/,"");}
+  document.addEventListener("bdc:render",function(){var ds=(window.CLINIC.team&&window.CLINIC.team.dentists||[]).filter(function(x){return !x.archived;}),sel=document.getElementById("fDentist"),g=document.getElementById("g-dentist"),keep=sel.value; if(ds.length<2){g.hidden=true;sel.innerHTML="";return;} g.hidden=false; sel.innerHTML='<option value="">'+(BDC.lang()==="ur"?"کوئی بھی":"Any available")+'</option>'+ds.map(function(x){var n=BDC.L(x.name);return '<option value="'+n.replace(/"/g,"&quot;")+'">'+n+'</option>';}).join(""); sel.value=keep;});
   form.addEventListener("submit",function(e){
     e.preventDefault();
     if(!validate())return;
@@ -118,6 +134,8 @@
       date:dateIn.value,
       time:timeIn.value,
       service:document.getElementById("fService").value,
+      city:document.getElementById("fCity").value, address:document.getElementById("fAddr").value,
+      phoneFull:fullPhone(), dentist:document.getElementById("fDentist").value, duration:document.getElementById("fDur").value,
       reason:document.getElementById("fReason").value,
       source:"Website Contact Page"
     };
