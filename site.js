@@ -310,7 +310,9 @@
     treatgrid: function (el) {
       var list = visTreatments(), sec = el.closest("section");
       if (C.show.treatments === false || !list.length) { if (sec) sec.hidden = true; return ""; }
-      return list.map(function (x, i) { return '<a class="treat-tile hover-lift" href="treatments.html#' + x.id + '"><div class="icon-box">' + icon(x.icon, "") + "</div><h3>" + esc(L(x.title)) + "</h3><p>" + esc(L(x.summary)) + "</p>" + priceTag(x) + "</a>"; }).join("");
+      var soon = C.show.implantsComingSoon === true ? '<div class="treat-tile" style="opacity:.8"><div class="icon-box">' + icon("tooth", "") + "</div><h3>" + esc(t("soon.t", "Dental implants")) + '</h3><span class="tag">' + esc(t("soon", "Coming soon")) + "</span></div>" : "";
+      return soon === "" ? list.map(tile).join("") : list.map(tile).join("") + soon;
+      function tile(x, i) { return '<a class="treat-tile hover-lift" href="treatments.html#' + x.id + '"><div class="icon-box">' + icon(x.icon, "") + "</div><h3>" + esc(L(x.title)) + "</h3><p>" + esc(L(x.summary)) + "</p>" + priceTag(x) + "</a>"; }
     },
     treatchips: function () { return '<div class="chips">' + visTreatments().map(function (x) { return '<a href="#' + x.id + '">' + esc(L(x.title)) + "</a>"; }).join("") + "</div>"; },
     treatments: function () { return visTreatments().map(txSection).join(""); },
@@ -324,6 +326,8 @@
       el.hidden = C.show.videos === false || !g.length; if (el.hidden) return "";
       return g.map(function (v, i) { return '<button type="button" data-vurl="' + esc(v.url) + '" data-vtitle="' + esc(L(v.title) || "") + '"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span>' + esc(L(v.title) || v.url) + "</span></button>"; }).join("");
     },
+    reviewbtn: function () { return '<a class="btn btn-primary" href="' + C.googleReview + '" target="_blank" rel="noopener">★ ' + esc(t("rvg", "Review us on Google")) + "</a>"; },
+    tiktokslot: function () { var u = C.videos && C.videos.tiktokFeatured; return u ? '<button type="button" class="btn btn-outline" data-vurl="' + esc(u) + '" data-vtitle="TikTok">▶ ' + esc(t("tt.watch", "Watch us on TikTok")) + "</button>" : ""; },
     social: function () { return C.social.map(function (s) { return '<a class="btn btn-outline" href="' + s.url + '" target="_blank" rel="noopener">' + sIcon(s.id).replace("<svg", '<svg style="fill:currentColor"') + s.label + "</a>"; }).join(" "); },
     address: function () { return esc(L(C.address)); },
     phones: function () { return phoneLinks(); },

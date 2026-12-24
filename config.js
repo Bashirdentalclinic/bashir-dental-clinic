@@ -28,7 +28,7 @@ window.CLINIC = {
     Saturday:  ["09:00-14:00", "15:30-19:00"],
     Sunday:    ["09:00-13:00", "15:30-19:00"]
   },
-  hoursTbc: { Sunday: true },   // Sunday morning time still to be confirmed by the owner
+  hoursTbc: {},   // set a day to true to show a "to be confirmed" note
 
   // --- Team (dentists + staff). Manage from Website Settings (admin.html) or edit here. ---
   // show.<field>:false hides that field on the website (unverified details stay hidden until confirmed).
@@ -38,12 +38,12 @@ window.CLINIC = {
       { id: "d1", archived: false, name: { en: "Dr. Muhammad Waqas Bhutta", ur: "ڈاکٹر محمد وقاص بھٹہ" },   // Urdu spelling: please confirm
         designation: { en: "General Dentist", ur: "جنرل ڈینٹسٹ" },
         qualifications: { en: "BDS", ur: "بی ڈی ایس" },
-        pmdc: "", experience: "", specialities: { en: "", ur: "" },
+        pmdc: "", experience: "11", specialities: { en: "", ur: "" },
         bio: { en: "", ur: "" },
         past: { en: ["Ex-House Officer, Punjab Dental Hospital, Lahore", "Ex-Dental Surgeon, THQ Fort Abbas"], ur: ["سابق ہاؤس آفیسر، پنجاب ڈینٹل ہسپتال، لاہور", "سابق ڈینٹل سرجن، ٹی ایچ کیو ہسپتال فورٹ عباس"] },
         languages: "", timings: { en: "", ur: "" }, photo: "", phone: "", note: { en: "A lady doctor is not available at the clinic.", ur: "کلینک میں لیڈی ڈاکٹر دستیاب نہیں ہے۔" },
         // Unverified items are hidden until the owner confirms them (set to true to show):
-        show: { designation: true, qualifications: true, pmdc: false, experience: false, specialities: false, bio: false, past: false, languages: false, timings: false, phone: false, note: true } }
+        show: { designation: true, qualifications: true, pmdc: false, experience: true, specialities: false, bio: false, past: false, languages: false, timings: false, phone: false, note: true } }
     ],
     staff: [
       // { id: "s1", archived: false, name: {en:"", ur:""}, designation: {en:"Receptionist", ur:"ریسپشنسٹ"}, bio: {en:"", ur:""}, photo: "", show: true }
@@ -52,7 +52,7 @@ window.CLINIC = {
 
   // --- Social links ---
   social: [
-    { id: "facebook", label: "Facebook", url: "https://www.facebook.com/share/1KTYUJhgrw/" },
+    { id: "facebook", label: "Facebook", url: "https://www.facebook.com/BashirDentalclinic" },
     { id: "instagram", label: "Instagram", url: "https://www.instagram.com/bashir.dental.clinic" },
     { id: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@bashir.dental.clinic" },
     { id: "whatsapp", label: "WhatsApp Channel", url: "https://whatsapp.com/channel/0029VbCuzXQ0bIdldxfC1w1w" }
@@ -61,11 +61,11 @@ window.CLINIC = {
   googleReviews: "https://www.google.com/search?q=Bashir+Dental+Clinic+Faqirwali+reviews",
 
   // --- Highlights shown on the home page. Only facts the clinic confirmed are on by default.
-  //     (Add "11+ years", "1000+ patients" etc. here ONLY after the owner confirms them.) ---
+  //     ("1000+ patients" must NOT be added until the owner confirms it; 11 years is confirmed.) ---
   highlights: [
+    { v: "11+", en: "Years of dental experience", ur: "سال کا دانتوں کے علاج کا تجربہ" },
     { v: "X-Ray", en: "Digital dental X-rays on-site", ur: "کلینک میں ڈیجیٹل ایکسرے" },
     { v: "Rs", en: "Clear price list, no surprises", ur: "واضح ریٹ لسٹ، کوئی چھپا خرچ نہیں" },
-    { v: "6 days", en: "Open six days a week (Friday closed)", ur: "ہفتے میں چھ دن کھلا (جمعہ بند)" },
     { v: "Same day", en: "Emergency appointments prioritised", ur: "ایمرجنسی کو اسی دن ترجیح" }
   ],
 
@@ -134,7 +134,7 @@ window.CLINIC = {
       ["Zirconia, German multi-layer", "زرکونیا، جرمن ملٹی لیئر", "20,000"],
       ["3D Vita crown", "3D وٹا کراؤن", "6,000"],
       ["Porcelain fused to metal (PFM)", "پورسلین فیوزڈ ٹو میٹل (PFM)", "6,000"],
-      ["3D PFM (Noritake)", "3D PFM (نوریتاکے)", "5,000", "", "", true] ] },   // true = price still to be confirmed
+      ["3D PFM (Noritake)", "3D PFM (نوریتاکے)", "5,000"] ] },
     { title: { en: "Extractions", ur: "دانت نکلوانا" }, rows: [
       ["Simple extraction", "سادہ ایکسٹریکشن", "1,500"],
       ["Complicated extraction", "مشکل ایکسٹریکشن", "2,000 – 10,000"] ] },
@@ -156,9 +156,9 @@ window.CLINIC = {
 };
 
 /* ---- Visibility switches (also in Website Settings) ---- */
-window.CLINIC.show = { reviews: false, highlights: true, facilities: true, treatments: true, videos: true, team: true, comparison: true };
+window.CLINIC.show = { reviews: false, highlights: true, facilities: true, treatments: true, videos: true, team: true, comparison: true, implantsComingSoon: false };
 /* ---- Videos: per treatment {type:"builtin"|"url", url:""} + general gallery. Empty = built-in animation. ---- */
-window.CLINIC.videos = { byTreatment: {}, gallery: [] };
+window.CLINIC.videos = { byTreatment: {}, gallery: [], tiktokFeatured: "" };
 /* ---- Theme: blue + white, taken from the clinic poster/logo. Change in Website Settings. ---- */
 window.CLINIC_THEMES = {
   poster:  { label: { en: "Poster blue (default)", ur: "پوسٹر نیلا (ڈیفالٹ)" }, primary: "#0470B5", secondary: "#0B2A4A", accent: "#F5A31A", bg: "#FFFFFF", text: "#12263A" },
