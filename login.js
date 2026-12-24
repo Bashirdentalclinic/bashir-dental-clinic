@@ -18,13 +18,14 @@
     if (/popup-closed|cancelled/.test(c)) return "Sign-in was cancelled."; if (/network/.test(c)) return "No internet connection."; if (/not-allowed|unauthorized/.test(c)) return "This account is not allowed here.";
     return "Sign-in failed (" + (c || "unknown") + ").";
   }
-  function goAdmin() { var n = /[?&]next=([\w.-]+)/.exec(location.search); location.replace((n && /^[\w-]+\.html$/.test(n[1]) ? n[1] : "admin.html")); }
+  var leaving = false;
+  function goAdmin() { if (leaving) return; leaving = true; var n = /[?&]next=([\w.-]+)/.exec(location.search); location.replace((n && /^[\w-]+\.html$/.test(n[1]) ? n[1] : "admin.html")); }
   function afterAuth(u) { if (!BDC_FB.allowed(u)) { return drv.signOut().then(function () { msg("This account (" + (u && u.email) + ") is not allowed. Only the clinic Gmail can sign in.", "e"); failed(); }); } okClear(); goAdmin(); }
   function guard() { var m = lockLeft(); if (m) { msg("Too many wrong attempts. Please wait " + m + " minute(s).", "e"); return false; } return true; }
   function tabs() {
     var T = [["pw", "Password"], ["google", "Google"], ["link", "E-mail link"], ["forgot", "Forgot?"]];
     $("#mtabs").innerHTML = T.map(function (t) { return '<button type="button" role="tab" data-m="' + t[0] + '" class="' + (mode === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("");
-    show("#formPw", mode === "pw"); show("#pGoogle", mode === "google"); show("#pLink", mode === "link"); show("#pForgot", mode === "forgot"); msg("");
+    show("#formPw", mode === "pw"); show("#pGoogle", mode === "google"); show("#pLink", mode === "link"); show("#pForgot", mode === "forgot");
   }
   function applyGeo() {
     var g = $("#geo"), need = SL.geofence !== false, st = geo.status;
@@ -44,8 +45,8 @@
     msg("Checking your location…");
     navigator.geolocation.getCurrentPosition(function (p) {
       var r = BDC_GEO.evaluate({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }, { lat: SL.lat, lng: SL.lng }, { radiusM: SL.radiusM, maxAccuracyM: SL.maxAccuracyM });
-      geo = r; msg(""); applyGeo();
-    }, function (er) { geo = { status: er.code === 1 ? "denied" : "error", err: er.message }; msg(""); applyGeo(); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+      geo = r; if (/^Checking/.test($("#msg").textContent)) msg(""); applyGeo();
+    }, function (er) { geo = { status: er.code === 1 ? "denied" : "error", err: er.message }; if (/^Checking/.test($("#msg").textContent)) msg(""); applyGeo(); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   }
   function sendLink() {
     if (!guard()) return; msg("Sending the link…"); sessionStorage.setItem("bdc_need_pw", SL.geofence !== false && geo.status !== "inside" ? "1" : "");
@@ -60,9 +61,10 @@
     }).then(function () {
       drv.onAuth(function (u) { if (u && BDC_FB.allowed(u) && !sessionStorage.getItem("bdc_pw_pending")) goAdmin(); });
       if (drv.isLink(location.href)) {
-        msg("Checking the link…"); return drv.completeLink(cfg.adminEmail, location.href).then(function (u) {
+        msg("Checking the link…"); if (sessionStorage.getItem("bdc_need_pw")) sessionStorage.setItem("bdc_pw_pending", "1");
+        return drv.completeLink(cfg.adminEmail, location.href).then(function (u) {
           history.replaceState(null, "", location.pathname);
-          if (!BDC_FB.allowed(u)) return drv.signOut().then(function () { msg("This account is not allowed.", "e"); });
+          if (!BDC_FB.allowed(u)) return drv.signOut().then(function () { sessionStorage.removeItem("bdc_pw_pending"); msg("This account is not allowed.", "e"); });
           if (sessionStorage.getItem("bdc_need_pw")) { sessionStorage.setItem("bdc_link_ok", String(Date.now())); sessionStorage.setItem("bdc_pw_pending", "1"); return drv.signOut().then(function () { sessionStorage.removeItem("bdc_pw_pending"); msg("Step 1 done ✓ — now enter your password (Step 2).", "o"); applyGeo(); }); }
           goAdmin();
         }).catch(function (e) { msg("The link is not valid or has expired. Send a new one. (" + ((e && e.code) || "error") + ")", "e"); });
@@ -70,7 +72,7 @@
     }).catch(function (e) { msg("Could not reach Firebase (" + (e && e.message) + "). Check the internet and the settings in firebase-config.js.", "e"); });
     if (SL.geofence !== false) { $("#btnGeo").onclick = checkGeo; show("#geo", true); applyGeo(); if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "geolocation" }).then(function (p) { if (p.state === "granted") checkGeo(); }).catch(function () {}); } else { geo = { status: "inside", distanceM: 0, accuracyM: 0 }; $("#geo").hidden = true; applyGeo(); }
   }
-  $("#mtabs").addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (b) { mode = b.dataset.m; tabs(); } });
+  $("#mtabs").addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (b) { mode = b.dataset.m; tabs(); msg(""); } });
   $("#formPw").addEventListener("submit", function (e) {
     e.preventDefault(); if (!guard() || !drv) return; var pw = $("#pw").value; if (!pw) { msg("Enter the password.", "e"); return; }
     $("#btnPw").disabled = true; msg("Signing in…");
