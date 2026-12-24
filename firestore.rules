@@ -1,0 +1,25 @@
+rules_version = '2';
+// BASHIR DENTAL CLINIC — website Firebase project (free Spark plan; separate from any patient-data project).
+// The website only stores PUBLIC content here (settings text, prices, team, pictures). Patients' data is never stored in this project.
+//   • everybody may READ siteContent + siteImages (that is what the public website shows)
+//   • only the clinic's own verified Google account may WRITE them
+// To change who is admin: edit adminEmails() and redeploy (firebase deploy --only firestore:rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function adminEmails() { return ['bashirdentalclinic1426@gmail.com']; }   // optional backup admin: add a second address here
+    // email_verified == true protects against a stranger registering the clinic address before the owner does.
+    function isAdmin() { return request.auth != null && request.auth.token.email in adminEmails() && request.auth.token.email_verified == true; }
+
+    match /siteContent/{id} {
+      allow read: if true;
+      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['json','updatedAt','by']) && request.resource.data.json is string && request.resource.data.json.size() < 900000;
+      allow delete: if isAdmin();
+    }
+    match /siteImages/{id} {
+      allow read: if true;
+      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['path','dataUrl','updatedAt']) && request.resource.data.dataUrl is string && request.resource.data.dataUrl.size() < 700000 && request.resource.data.path.matches('^images/[A-Za-z0-9._/-]{1,120}$');
+      allow delete: if isAdmin();
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

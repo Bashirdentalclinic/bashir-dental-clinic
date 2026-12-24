@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Staff login — Bashir Dental Clinic</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="admin.css">
+<style>
+ body{background:linear-gradient(160deg,#0B2A4A,#0470B5);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:18px}
+ .lg{background:#fff;border-radius:18px;max-width:460px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+ .lg h1{margin:6px 0 2px;font-size:22px;color:#0B2A4A}.lg .sub{color:#4A5B6C;font-size:13px;margin:0 0 14px}
+ .lg .brand{display:flex;gap:10px;align-items:center}.lg .brand img{border-radius:50%}
+ .lg .geo{border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px;background:#EEF5FB}
+ .lg .geo.ok{background:#E7F7EE;color:#0b5d2f}.lg .geo.bad{background:#FFF1E6;color:#8a3b00}.lg .geo.err{background:#FDECEC;color:#8a1c1c}
+ .lg .tabs2{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.lg .tabs2 button{flex:1;min-width:90px;padding:8px;border:1px solid #cfe0ef;background:#F6FAFD;border-radius:10px;cursor:pointer;font:inherit}
+ .lg .tabs2 button.on{background:#0470B5;color:#fff;border-color:#0470B5}
+ .lg label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}.lg input[type=password],.lg input[type=email]{width:100%;padding:11px;border:1px solid #bcd3e6;border-radius:10px;font:inherit}
+ .lg .btn{width:100%;margin-top:12px;justify-content:center}.lg .msg{margin-top:10px;font-size:14px;min-height:20px}.lg .msg.e{color:#b3261e}.lg .msg.o{color:#0b5d2f}
+ .lg details{margin-top:14px;font-size:13px;color:#33495e}.lg small.hint{color:#5b6f83;display:block;margin-top:6px;font-size:12px}
+ .lg .back{display:inline-block;margin-top:14px;font-size:13px}
+</style>
+</head>
+<body>
+<main class="lg" id="app" aria-live="polite">
+  <div class="brand"><img src="assets/logo.png" width="44" height="44" alt=""><div><h1>Staff login <span class="ur">عملے کا لاگ اِن</span></h1><p class="sub">Bashir Dental Clinic · website settings</p></div></div>
+  <div id="nocfg" hidden class="geo bad"><b>Staff login is not set up yet.</b> Follow <code>docs/SETUP_FIREBASE_UR.md</code> (about 15 minutes, free), then paste the Firebase values into <code>firebase-config.js</code>. Until then use the GitHub-token publishing in <a href="admin.html">Website Settings</a>.</div>
+  <div id="geo" class="geo" hidden></div>
+  <button type="button" class="btn ghost" id="btnGeo" hidden>📍 Check my location / میری لوکیشن چیک کریں</button>
+  <div id="stepLink" hidden>
+    <div class="geo bad"><b>Extra check needed (you are not at the clinic).</b> Step 1 of 2: we send a one-time sign-in link to the clinic Gmail <b class="maskA"></b>. Open it on this phone/computer, then come back for Step 2 (password).</div>
+    <button type="button" class="btn primary" id="btnSendLink">✉ Send me the sign-in link</button>
+  </div>
+  <div id="stepPw" hidden>
+    <div class="tabs2" id="mtabs" role="tablist"></div>
+    <form id="formPw" autocomplete="on" novalidate>
+      <label for="em">Clinic e-mail / ای میل</label><input type="email" id="em" name="email" autocomplete="username" readonly>
+      <label for="pw">Password / پاس ورڈ</label><input type="password" id="pw" name="password" autocomplete="current-password" required>
+      <button type="submit" class="btn primary" id="btnPw">🔐 Sign in</button>
+    </form>
+    <div id="pGoogle" hidden><p class="sub">Sign in with the clinic’s Google account (<b class="maskA"></b>). Any other Google account is refused.</p><button type="button" class="btn primary" id="btnGoogle">Sign in with Google</button></div>
+    <div id="pLink" hidden><p class="sub">No password needed: we e-mail a one-time link to <b class="maskA"></b>.</p><button type="button" class="btn primary" id="btnLink2">✉ Send sign-in link</button></div>
+    <div id="pForgot" hidden>
+      <p class="sub"><b>Forgot the password?</b> Use these, in this order:</p>
+      <button type="button" class="btn primary" id="btnReset">1. E-mail me a password-reset link</button>
+      <button type="button" class="btn ghost" id="btnGoogle2">2. Sign in with Google instead</button>
+      <button type="button" class="btn ghost" id="btnLink3">3. Sign in with an e-mail link</button>
+      <a class="btn ghost" id="btnWa" target="_blank" rel="noopener" style="text-decoration:none;display:flex">4. Ask for help on WhatsApp (manual request, not an OTP)</a>
+      <small class="hint">5. Last resort: the owner of the Firebase project resets the password in the Firebase console (Authentication → Users). See the guide.</small>
+    </div>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+  <details><summary>Why this page? / یہ صفحہ کیوں؟</summary>
+    <p>Only the clinic Gmail can sign in. Signing in lets you change the website (team, prices, timings, pictures, colours…). It does <b>not</b> give access to patient records (those never leave the clinic app).</p>
+    <p><b>About the location check:</b> a browser location check can be faked, so it is only an extra layer. The real protection is the Firebase account check, done on Google’s servers.</p>
+  </details>
+  <a class="back" href="index.html">← Back to the website</a>
+</main>
+<script src="config.js"></script>
+<script src="firebase-config.js"></script>
+<script src="geofence.js"></script>
+<script src="fb.js"></script>
+<script src="login.js"></script>
+</body>
+</html>

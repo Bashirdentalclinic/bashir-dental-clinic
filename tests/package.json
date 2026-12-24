@@ -1,0 +1,10 @@
+{
+  "name": "bashir-website-tests",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "rules": "firebase emulators:exec --only firestore --project demo-bdc --config ../firebase.json \"node --test rules.test.js\"",
+    "site": "node site.e2e.js"
+  },
+  "devDependencies": { "@firebase/rules-unit-testing": "^3.0.4", "firebase": "^10.14.1", "firebase-tools": "^13.35.1" }
+}
