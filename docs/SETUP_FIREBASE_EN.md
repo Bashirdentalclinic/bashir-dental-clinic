@@ -13,3 +13,6 @@ No paid service is used (no Blaze, no WhatsApp Business API, no SMS). Admin acco
 Optional backup admin: add a second Gmail to `adminEmails()` in `firestore.rules` and republish rules (off by default).
 Limits: web admin does not change the phone/PC app settings; the location check is a convenience (browser location can be faked); pictures are stored in Firestore (≈500 KB each) because Storage needs Blaze.
 Cancelled by the owner: online slot booking (booking stays WhatsApp-only) and the Google Calendar idea.
+
+## Patient uploads
+See `PATIENT_UPLOADS_EN.md` (retention 7 days, TTL commands, separate Firebase project recommended).

@@ -1,0 +1,8 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "files", "fieldPath": "expireAt", "indexes": [
+      { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" },
+      { "order": "ASCENDING", "queryScope": "COLLECTION" } ] }
+  ]
+}

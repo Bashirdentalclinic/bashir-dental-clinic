@@ -1,6 +1,8 @@
 rules_version = '2';
 // BASHIR DENTAL CLINIC — website Firebase project (free Spark plan; separate from any patient-data project).
-// The website only stores PUBLIC content here (settings text, prices, team, pictures). Patients' data is never stored in this project.
+// PUBLIC content: settings text, prices, team, pictures (everybody reads, only the clinic Gmail writes).
+// PATIENT UPLOADS (caseUploads): the public may only CREATE (strict schema, expiry max 7 days); nobody but the verified clinic Gmail can read, list, change or delete.
+// Keep this on its OWN Firebase project — never on the clinic app's sync project (separate quotas + separate rules).
 //   • everybody may READ siteContent + siteImages (that is what the public website shows)
 //   • only the clinic's own verified Google account may WRITE them
 // To change who is admin: edit adminEmails() and redeploy (firebase deploy --only firestore:rules).
@@ -20,6 +22,47 @@ service cloud.firestore {
       allow write: if isAdmin() && request.resource.data.keys().hasOnly(['path','dataUrl','updatedAt']) && request.resource.data.dataUrl is string && request.resource.data.dataUrl.size() < 700000 && request.resource.data.path.matches('^images/[A-Za-z0-9._/-]{1,120}$');
       allow delete: if isAdmin();
     }
+
+    // ---- patient case uploads (health data): create-only for the public ----
+    function caseOk(code) {
+      let d = request.resource.data;
+      return code.matches('^BDC-[0-9]{4}-[A-HJ-NP-Z2-9]{6}$')
+        && d.keys().hasOnly(['code','createdAt','expireAt','name','phone','age','problem','estimate','consent','nFiles','bytes','reviewed','note','savedToFile','lang'])
+        && d.keys().hasAll(['code','createdAt','expireAt','consent','nFiles','bytes','reviewed','note','savedToFile'])
+        && d.code == code && d.createdAt == request.time
+        && d.expireAt is timestamp && d.expireAt >= request.time + duration.value(23, 'h') && d.expireAt <= request.time + duration.value(7, 'd')
+        && d.consent == true && d.reviewed == false && d.savedToFile == false && d.note == ''
+        && d.nFiles is int && d.nFiles >= 1 && d.nFiles <= 5 && d.bytes is int && d.bytes >= 0 && d.bytes <= 3500000
+        && (!('name' in d) || (d.name is string && d.name.size() <= 80))
+        && (!('phone' in d) || (d.phone is string && d.phone.size() <= 25))
+        && (!('age' in d) || (d.age is string && d.age.size() <= 3))
+        && (!('problem' in d) || (d.problem is string && d.problem.size() <= 1000))
+        && (!('estimate' in d) || (d.estimate is string && d.estimate.size() <= 4000))
+        && (!('lang' in d) || d.lang in ['en','ur']);
+    }
+    function fileOk(code) {
+      let d = request.resource.data;
+      let p = /databases/$(database)/documents/caseUploads/$(code);
+      return !exists(p) && getAfter(p).data.nFiles <= 5
+        && d.keys().hasOnly(['name','type','size','data','idx','createdAt','expireAt'])
+        && d.keys().hasAll(['name','type','size','data','idx','createdAt','expireAt'])
+        && d.type in ['image/jpeg','image/webp','image/png','application/pdf']
+        && d.name is string && d.name.size() <= 120 && d.size is int && d.size > 0 && d.size <= 640000
+        && d.data is string && d.data.size() < 860000 && d.idx is int && d.idx >= 0 && d.idx < 5
+        && d.createdAt == request.time && d.expireAt == getAfter(p).data.expireAt;
+    }
+    match /caseUploads/{code} {
+      allow create: if caseOk(code);
+      allow get, list, delete: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reviewed','note','savedToFile'])
+        && request.resource.data.note is string && request.resource.data.note.size() <= 2000;
+      match /files/{fid} {
+        allow create: if fileOk(code);
+        allow read, delete: if isAdmin();
+      }
+    }
+    // admin-only sweep of expired / orphaned files across all cases
+    match /{path=**}/files/{fid} { allow read, delete: if isAdmin(); }
     match /{document=**} { allow read, write: if false; }
   }
 }

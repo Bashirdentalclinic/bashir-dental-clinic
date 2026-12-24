@@ -21,6 +21,13 @@
       getContent: function () { return db.collection("siteContent").doc("main").get().then(function (d) { return d.exists ? JSON.parse(d.data().json) : null; }); },
       saveContent: function (o, by) { return db.collection("siteContent").doc("main").set({ json: JSON.stringify(o), updatedAt: TS(), by: by || "" }); },
       saveImage: function (path, dataUrl) { return db.collection("siteImages").doc(path.replace(/[^A-Za-z0-9]/g, "_")).set({ path: path, dataUrl: dataUrl, updatedAt: TS() }); },
+      listCases: function () { return db.collection("caseUploads").get().then(function (q) { return q.docs.map(function (d) { var x = d.data(); x.createdAt = x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : 0; x.expireAt = x.expireAt && x.expireAt.toMillis ? x.expireAt.toMillis() : 0; return x; }); }); },
+      getFiles: function (code) { return db.collection("caseUploads").doc(code).collection("files").orderBy("idx").get().then(function (q) { return q.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; }); }); },
+      updateCase: function (code, patch) { return db.collection("caseUploads").doc(code).update(patch); },
+      deleteCase: function (code) { var ref = db.collection("caseUploads").doc(code); return ref.collection("files").get().then(function (q) { var b = db.batch(); q.forEach(function (d) { b.delete(d.ref); }); b.delete(ref); return b.commit(); }); },
+      sweepExpired: function () { var now = firebase.firestore.Timestamp.now(), self = this, n = 0;
+        return db.collection("caseUploads").where("expireAt", "<", now).get().then(function (q) { return Promise.all(q.docs.map(function (d) { n++; return self.deleteCase(d.id); })); })
+          .then(function () { return db.collectionGroup("files").where("expireAt", "<", now).get(); }).then(function (q) { var b = db.batch(), k = 0; q.forEach(function (d) { b.delete(d.ref); k++; }); n += k ? 0 : 0; return k ? b.commit().then(function () { return k; }) : 0; }).then(function (k) { return n; }); },
       listImages: function () { return db.collection("siteImages").get().then(function (q) { var m = {}; q.forEach(function (d) { m[d.data().path] = d.data().dataUrl; }); return m; }); }
     };
   }

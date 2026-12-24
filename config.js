@@ -223,3 +223,6 @@ window.CLINIC.estimator = { on: true,
     { id: "fdent", name: { en: "Full denture", ur: "مکمل ڈینچر" }, unit: { en: "per jaw/set", ur: "فی سیٹ" }, mode: "flat", min: 35000, max: 50000, visible: true },
     { id: "braces", name: { en: "Braces — one jaw, full treatment", ur: "بریسز — ایک جبڑا، مکمل علاج" }, unit: { en: "per jaw", ur: "فی جبڑا" }, mode: "flat", min: 60000, max: 80000, visible: true }
   ] };
+
+/* ---- Patient uploads (photos / X-ray / PDF). retentionDays: 1–7 (the Firestore rules refuse anything longer). Needs the Firebase setup; otherwise only the WhatsApp fallback shows. ---- */
+window.CLINIC.uploads = { on: true, retentionDays: 7 };

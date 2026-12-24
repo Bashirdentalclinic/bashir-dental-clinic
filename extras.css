@@ -80,3 +80,9 @@ html[data-hero=image] .hero::before{z-index:0}
 html[data-dark="1"] .teeth-svg .lab{fill:#b8c9db}html[data-dark="1"] .teeth-svg .lab.big{fill:#fff}
 label.chk{display:flex;gap:8px;align-items:center}
 .est>*{min-width:0}
+/* uploads */
+.upl{margin-top:8px}.upl-drop{display:block;border:2px dashed var(--primary,#0470B5);border-radius:14px;padding:18px;text-align:center;cursor:pointer;margin:10px 0}.upl-drop input{position:absolute;opacity:0;width:1px;height:1px}.upl-drop:focus-within{outline:3px solid #FFB703}
+.upl-list{display:grid;gap:8px;margin:8px 0}.upl-item{display:flex;gap:10px;align-items:center;border:1px solid var(--line,#d6e4f0);border-radius:12px;padding:6px 10px}.upl-item img{width:54px;height:54px;object-fit:cover;border-radius:8px}.upl-item .pdf{width:54px;height:54px;border-radius:8px;background:#B3261E;color:#fff;display:grid;place-items:center;font-weight:700}.upl-item div{flex:1;min-width:0;overflow-wrap:anywhere}
+.upl-hp{position:absolute;inset-inline-start:-9999px;height:0;overflow:hidden}.upl-consent{margin:10px 0}.upl-priv{font-size:.9rem;margin-bottom:10px}.upl-msg{margin-top:8px;min-height:20px}.upl-msg .err{color:#b3261e}
+.upl-ok{background:#E7F7EE;border-radius:14px;padding:14px;color:#0b3d22}.upl-code{font-size:1.6rem;font-weight:800;letter-spacing:.06em;margin:6px 0}
+html[data-dark="1"] .upl-ok{background:#12351f;color:#d6f5e2}

@@ -40,3 +40,6 @@ https://console.cloud.google.com → اسی پراجیکٹ → APIs & Services �
 - لوکیشن چیک براؤزر کی لوکیشن پر ہے جو جعلی ہو سکتی ہے — اصل حفاظت Firebase اکاؤنٹ اور rules ہیں۔
 - تصاویر Firestore میں رکھی جاتی ہیں (ہر ایک ≈ 500 KB تک) کیونکہ Storage کے لیے Blaze چاہیے۔
 - واٹس ایپ OTP **ادائیگی والا** ہے (Blaze + Meta Business تصدیق) — اس لیے نہیں بنایا۔ ڈیزائن `docs/WHATSAPP_OTP_FUTURE.md` میں ہے۔
+
+## مریضوں کی تصاویر
+تفصیل `PATIENT_UPLOADS_EN.md` (نیچے اردو حصہ) میں ہے: 7 دن، TTL کمانڈیں، اور ویب سائٹ کے لیے الگ Firebase پروجیکٹ۔

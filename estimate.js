@@ -13,7 +13,7 @@
   function qtyOf(i) { if (i.mode === "tooth") return ((st.teeth[i.id] || []).length) + (+st.extra[i.id] || 0); return +st.qty[i.id] || 0; }
   function rangeText(lo, hi, open) { return (lo === hi ? money(lo) : money(lo) + " – " + money(hi)) + (open ? " " + X("or more", "یا زیادہ") : ""); }
   function compute() { var rows = [], lo = 0, hi = 0, open = false; items().forEach(function (i) { var q = qtyOf(i); if (q > 0) { var a = q * i.min, b = q * Math.max(i.min, i.max); lo += a; hi += b; if (i.open) open = true; rows.push({ i: i, q: q, lo: a, hi: b }); } }); return { rows: rows, lo: lo, hi: hi, open: open }; }
-  window.BDC_EST = { compute: compute, state: function () { return st; } };
+  window.BDC_EST = { summary: function () { return compute().rows.length ? summaryText() : ""; }, compute: compute, state: function () { return st; } };
   function save() { LS.s(KEY, JSON.stringify(st)); }
 
   /* ----- tooth chart: realistic tooth pictures (own copy of the clinic app's artwork, tooth-art.js). Patient's right is on the LEFT of the picture, like the app. ----- */

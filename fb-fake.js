@@ -19,6 +19,11 @@ window.BDC_FakeFB = function (base) {
     getContent: function () { return fetch(base + "/v1/projects/test/databases/(default)/documents/siteContent/main").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d && d.fields ? JSON.parse(d.fields.json.stringValue) : null; }); },
     saveContent: function (o, by) { var u = user(); return post("/fs/siteContent", { json: JSON.stringify(o), by: by }, u && u.email); },
     saveImage: function (path, dataUrl) { var u = user(); return post("/fs/siteImages", { path: path, dataUrl: dataUrl }, u && u.email); },
+    listCases: function () { var u = user(); return post("/up/list", {}, u && u.email); },
+    getFiles: function (code) { var u = user(); return post("/up/files", { code: code }, u && u.email); },
+    updateCase: function (code, patch) { var u = user(); return post("/up/update", { code: code, patch: patch }, u && u.email); },
+    deleteCase: function (code) { var u = user(); return post("/up/delete", { code: code }, u && u.email); },
+    sweepExpired: function () { var u = user(), now = Date.now(); return post("/up/list", {}, u && u.email).then(function (l) { var dead = l.filter(function (c) { return c.expireAt < now; }); return Promise.all(dead.map(function (c) { return post("/up/delete", { code: c.code }, u.email); })).then(function () { return dead.length; }); }); },
     listImages: function () { return Promise.resolve({}); }
   };
 };
