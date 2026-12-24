@@ -3,7 +3,7 @@
 (Urdu version below.)
 
 ## What it does
-Patients can add up to 5 photos / X-ray images / small PDFs on the **Estimate** page and on the **Contact** page ("Share your case"). Only you (signed in as the clinic Gmail on `admin.html` → **Patient uploads**) can see them. They are **deleted automatically after 7 days** (you can set 1–7 days in that tab).
+Patients can add up to 5 photos / X-ray images / small PDFs on the **Estimate** page and on the **Contact** page ("Share your case"). Only you (signed in as the admin Gmail on `admin.html` → **Patient uploads**) can see them. They are **deleted automatically after 7 days** (you can set 1–7 days in that tab).
 
 If Firebase is not set up, or the patient's internet fails, the page still offers **"Send photos on WhatsApp instead"**.
 
@@ -14,7 +14,7 @@ Firebase Storage needs a paid plan, so files are shrunk on the patient's phone (
 Create a second free Firebase project just for the website (see `SETUP_FIREBASE_EN.md`). Do **not** use the clinic app's sync project: quotas are shared per project, so heavy uploads could slow or block the app's sync, and the app's security rules must never be loosened. If you insist on one project, the website data lives in its own collections (`caseUploads`, `siteContent`, `siteImages`) with its own rules, but the quota is still shared.
 
 ## Setup steps
-1. Publish `firestore.rules` (Firebase console → Firestore → Rules) — it already contains the `caseUploads` rules. Publish `firestore.indexes.json` too (or `firebase deploy --only firestore`).
+1. Publish `firestore.rules` (Firebase console → Firestore → Rules; first replace `ADMIN_EMAIL_HERE` with the admin Gmail — see SETUP_FIREBASE_EN.md) — it already contains the `caseUploads` rules. Publish `firestore.indexes.json` too (or `firebase deploy --only firestore`).
 2. **Automatic deletion (TTL policy)** — run once per project (needs the Google Cloud CLI, signed in as the project owner):
 ```bash
 gcloud firestore fields ttls update expireAt --collection-group=caseUploads --enable-ttl --project=YOUR_PROJECT_ID
@@ -32,7 +32,7 @@ List of cases with a count badge, "Deletes in N days / hours" (red under 24 h), 
 
 ## Privacy and safety
 - Health data: patients tick a consent box that explains what is stored, who sees it, and how to delete. The page says it is not medical advice and not for emergencies.
-- Rules allow the public to **create only** (strict fields, sizes, types, expiry ≤ 7 days). The public cannot read, list, change or delete anything. Only the verified clinic Gmail can.
+- Rules allow the public to **create only** (strict fields, sizes, types, expiry ≤ 7 days). The public cannot read, list, change or delete anything. Only the verified admin Gmail can.
 - Spam protection: hidden honeypot field, 3 cases per browser per day, size limits. Firebase App Check can be added later for stronger protection (free; needs reCAPTCHA setup).
 - Never put patient data on public pages or in the GitHub repository. Download files to a secure device and delete them from your phone/PC when no longer needed.
 - Not tested with real Firebase: only against the rules emulator and a fake backend.

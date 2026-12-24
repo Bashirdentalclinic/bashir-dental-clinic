@@ -1,6 +1,6 @@
 # اسٹاف لاگ اِن سیٹ اپ — مفت (Firebase Spark) · تقریباً 15 منٹ
 
-**کوئی پیسہ نہیں لگتا۔** Blaze پلان، کریڈٹ کارڈ، واٹس ایپ بزنس API یا SMS کی ضرورت نہیں۔ صرف کلینک کا Gmail: `bashirdentalclinic1426@gmail.com`
+**کوئی پیسہ نہیں لگتا۔** Blaze پلان، کریڈٹ کارڈ، واٹس ایپ بزنس API یا SMS کی ضرورت نہیں۔ ایڈمن آپ کا اپنا ایک Gmail (بہتر ہے ذاتی)۔ **رازداری:** یہ ریپوزٹری اور ویب سائٹ عوامی ہیں، اس لیے یہ ایڈریس کسی فائل میں نہیں لکھا جاتا۔ یہ صرف دو نجی جگہوں پر ہوتا ہے: (الف) Firebase کنسول میں Authentication کا یوزر، (ب) قواعد (rules) کا متن جو آپ کنسول میں پیسٹ کرتے ہیں (حصہ 5)۔ لاگ اِن صفحے پر آپ اسے خود ٹائپ کرتے ہیں۔
 
 ## 1. پراجیکٹ بنائیں
 1. https://console.firebase.google.com کھولیں اور اسی Gmail سے سائن اِن کریں۔
@@ -18,13 +18,13 @@ Build → **Authentication** → Get started → Sign-in method:
 Settings → **Authorized domains** میں `bashirdentalclinic.github.io` شامل کریں (عموماً پہلے سے ہوتا ہے)۔
 
 ## 4. ایڈمن اکاؤنٹ بنائیں
-Authentication → **Users → Add user** → ای میل `bashirdentalclinic1426@gmail.com` + مضبوط پاس ورڈ (کم از کم 12 حروف)۔
+Authentication → **Users → Add user** → ایڈمن کا Gmail + مضبوط پاس ورڈ (کم از کم 12 حروف)۔
 پھر لاگ اِن صفحے پر **Forgot → ریسیٹ لنک** منگوا کر Gmail سے پاس ورڈ بدل لیں — اس سے ای میل "verified" ہو جاتی ہے (قواعد verified ای میل مانگتے ہیں)۔ یا Google سے ایک بار سائن اِن کر لیں۔
 > **نئی رجسٹریشن بند کریں:** Authentication → Settings → **User actions** → "Enable create (sign-up)" **بند** (اگر یہ آپشن نظر آئے)۔ ویسے بھی قواعد (rules) صرف اسی ایک ای میل کو لکھنے دیتے ہیں۔
 
 ## 5. Firestore بنائیں اور قواعد لگائیں
 Build → **Firestore Database** → Create database → **Production mode** → قریب ترین لوکیشن (مثلاً `asia-south1`)۔
-**Rules** ٹیب میں repo کی فائل `firestore.rules` کا پورا متن پیسٹ کریں → **Publish**۔
+**Rules** ٹیب میں repo کی فائل `firestore.rules` کا پورا متن پیسٹ کریں، پھر اس میں `ADMIN_EMAIL_HERE` کی جگہ اپنا ایڈمن Gmail لکھیں (کوٹیشن مارکس رہنے دیں) → **Publish**۔ یہ تبدیل شدہ کاپی GitHub پر محفوظ نہ کریں۔ `firebase-config.js` میں `adminEmail: ""` خالی ہی رہنے دیں۔
 (یہ قواعد: سب پڑھ سکتے ہیں، لکھ صرف verified Gmail۔)
 
 ## 6. API key کو محدود کریں (اہم)

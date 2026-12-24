@@ -8,7 +8,7 @@ window.BDC_FIREBASE = {
   authDomain: "",        // e.g. "bashir-dental-site.firebaseapp.com"
   projectId: "",         // e.g. "bashir-dental-site"
   appId: "",
-  adminEmail: "bashirdentalclinic1426@gmail.com",   // the ONLY account allowed to sign in (also enforced in firestore.rules)
+  adminEmail: "",   // leave EMPTY: this file is public. The admin types the Gmail on the login page; the real enforcement is firestore.rules (kept private).
   // The clinic's own WhatsApp number for the manual recovery request (international, digits only):
   recoveryWhatsApp: "923070745426"
 };

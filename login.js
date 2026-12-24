@@ -6,6 +6,9 @@
   var drv = null, geo = { status: "unknown" }, mode = "pw", LS = { g: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, s: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var LOCK_N = 5, LOCK_MS = 10 * 60 * 1000, LINK_OK_MS = 15 * 60 * 1000;
   function mask(e) { var p = String(e || "").split("@"); return p[0].slice(0, 1) + "•••" + (p[0].length > 4 ? p[0].slice(-3) : "") + "@" + (p[1] || ""); }
+  function em() { return ($("#em").value || "").trim().toLowerCase(); }
+  function emOk() { var e = em(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { msg("Type the admin Gmail address first.", "e"); $("#em").focus(); return ""; } LS.s("bdc_login_email", e); return e; }
+  function showMask() { var e = em(); document.querySelectorAll(".maskA").forEach(function (x) { x.textContent = /@/.test(e) ? mask(e) : "(type it below)"; }); }
   function msg(t, c) { var m = $("#msg"); m.textContent = t || ""; m.className = "msg " + (c || ""); }
   function show(id, on) { var e = $(id); if (e) e.hidden = !on; }
   function lockLeft() { try { var o = JSON.parse(LS.g("bdc_login_fail") || "{}"); return o.until && o.until > Date.now() ? Math.ceil((o.until - Date.now()) / 60000) : 0; } catch (e) { return 0; } }
@@ -20,7 +23,8 @@
   }
   var leaving = false;
   function goAdmin() { if (leaving) return; leaving = true; var n = /[?&]next=([\w.-]+)/.exec(location.search); location.replace((n && /^[\w-]+\.html$/.test(n[1]) ? n[1] : "admin.html")); }
-  function afterAuth(u) { if (!BDC_FB.allowed(u)) { return drv.signOut().then(function () { msg("This account (" + (u && u.email) + ") is not allowed. Only the clinic Gmail can sign in.", "e"); failed(); }); } okClear(); goAdmin(); }
+  function trust(u, typed) { if (u && u.email && typed && u.email.toLowerCase() === typed.toLowerCase()) { try { sessionStorage.setItem("bdc_admin_email", typed.toLowerCase()); } catch (e) {} } }
+  function afterAuth(u) { var typed = em(); trust(u, typed); if (!BDC_FB.allowed(u) || (typed && u.email.toLowerCase() !== typed)) { return drv.signOut().then(function () { msg("This account (" + (u && u.email) + ") is not allowed. Only the admin Gmail can sign in.", "e"); failed(); }); } okClear(); goAdmin(); }
   function guard() { var m = lockLeft(); if (m) { msg("Too many wrong attempts. Please wait " + m + " minute(s).", "e"); return false; } return true; }
   function tabs() {
     var T = [["pw", "Password"], ["google", "Google"], ["link", "E-mail link"], ["forgot", "Forgot?"]];
@@ -50,11 +54,11 @@
   }
   function sendLink() {
     if (!guard()) return; msg("Sending the link…"); sessionStorage.setItem("bdc_need_pw", SL.geofence !== false && geo.status !== "inside" ? "1" : "");
-    drv.sendLink(cfg.adminEmail, location.origin + location.pathname).then(function () { msg("Link sent to " + mask(cfg.adminEmail) + ". Open it on this device, then come back here.", "o"); }).catch(function (e) { msg(errText(e), "e"); });
+    var e = emOk(); if (!e) return; drv.sendLink(e, location.origin + location.pathname).then(function () { msg("Link sent to " + mask(e) + ". Open it on this device, then come back here.", "o"); }).catch(function (e) { msg(errText(e), "e"); });
   }
   function boot() {
-    document.querySelectorAll(".maskA").forEach(function (e) { e.textContent = mask(cfg.adminEmail); });
-    $("#em").value = cfg.adminEmail; $("#btnWa").href = "https://wa.me/" + (cfg.recoveryWhatsApp || "923070745426") + "?text=" + encodeURIComponent("Password reset request for the Bashir Dental Clinic website staff login. Please help me regain access.");
+    $("#em").value = cfg.adminEmail || LS.g("bdc_login_email") || ""; showMask(); $("#em").addEventListener("input", showMask);
+    $("#btnWa").href = "https://wa.me/" + (cfg.recoveryWhatsApp || "923070745426") + "?text=" + encodeURIComponent("Password reset request for the Bashir Dental Clinic website staff login. Please help me regain access.");
     if (!BDC_FB.configured()) { show("#nocfg", true); return; }
     BDC_FB.init().then(function (d) {
       drv = d; return d.setSession && d.setSession();
@@ -62,9 +66,9 @@
       drv.onAuth(function (u) { if (u && BDC_FB.allowed(u) && !sessionStorage.getItem("bdc_pw_pending")) goAdmin(); });
       if (drv.isLink(location.href)) {
         msg("Checking the link…"); if (sessionStorage.getItem("bdc_need_pw")) sessionStorage.setItem("bdc_pw_pending", "1");
-        return drv.completeLink(cfg.adminEmail, location.href).then(function (u) {
+        var le = LS.g("bdc_login_email") || em() || (window.prompt("Confirm the admin Gmail you used for the link:") || "").trim().toLowerCase(); return drv.completeLink(le, location.href).then(function (u) {
           history.replaceState(null, "", location.pathname);
-          if (!BDC_FB.allowed(u)) return drv.signOut().then(function () { sessionStorage.removeItem("bdc_pw_pending"); msg("This account is not allowed.", "e"); });
+          trust(u, le); if (!BDC_FB.allowed(u)) return drv.signOut().then(function () { sessionStorage.removeItem("bdc_pw_pending"); msg("This account is not allowed.", "e"); });
           if (sessionStorage.getItem("bdc_need_pw")) { sessionStorage.setItem("bdc_link_ok", String(Date.now())); sessionStorage.setItem("bdc_pw_pending", "1"); return drv.signOut().then(function () { sessionStorage.removeItem("bdc_pw_pending"); msg("Step 1 done ✓ — now enter your password (Step 2).", "o"); applyGeo(); }); }
           goAdmin();
         }).catch(function (e) { msg("The link is not valid or has expired. Send a new one. (" + ((e && e.code) || "error") + ")", "e"); });
@@ -74,14 +78,14 @@
   }
   $("#mtabs").addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (b) { mode = b.dataset.m; tabs(); msg(""); } });
   $("#formPw").addEventListener("submit", function (e) {
-    e.preventDefault(); if (!guard() || !drv) return; var pw = $("#pw").value; if (!pw) { msg("Enter the password.", "e"); return; }
+    e.preventDefault(); if (!guard() || !drv) return; var mail = emOk(); if (!mail) return; var pw = $("#pw").value; if (!pw) { msg("Enter the password.", "e"); return; }
     $("#btnPw").disabled = true; msg("Signing in…");
     sessionStorage.setItem("bdc_pw_pending", "1");
-    drv.signIn(cfg.adminEmail, pw).then(function (u) { sessionStorage.removeItem("bdc_pw_pending"); return afterAuth(u); }).catch(function (er) { sessionStorage.removeItem("bdc_pw_pending"); var o = failed(); msg(errText(er) + (o.until ? " Locked for 10 minutes." : ""), "e"); }).then(function () { $("#btnPw").disabled = false; });
+    drv.signIn(mail, pw).then(function (u) { sessionStorage.removeItem("bdc_pw_pending"); return afterAuth(u); }).catch(function (er) { sessionStorage.removeItem("bdc_pw_pending"); var o = failed(); msg(errText(er) + (o.until ? " Locked for 10 minutes." : ""), "e"); }).then(function () { $("#btnPw").disabled = false; });
   });
-  function google() { if (!guard() || !drv) return; msg("Opening Google…"); drv.signInGoogle().then(afterAuth).catch(function (e) { msg(errText(e), "e"); }); }
+  function google() { if (!guard() || !drv) return; msg("Opening Google…"); var e = emOk(); if (!e) return; drv.signInGoogle(e).then(afterAuth).catch(function (e) { msg(errText(e), "e"); }); }
   $("#btnGoogle").onclick = google; $("#btnGoogle2").onclick = google;
   $("#btnSendLink").onclick = sendLink; $("#btnLink2").onclick = sendLink; $("#btnLink3").onclick = sendLink;
-  $("#btnReset").onclick = function () { if (!drv) return; msg("Sending…"); drv.sendReset(cfg.adminEmail).then(function () { msg("If the account exists, a reset link was sent to " + mask(cfg.adminEmail) + ". Check Inbox and Spam.", "o"); }).catch(function (e) { msg(errText(e), "e"); }); };
+  $("#btnReset").onclick = function () { if (!drv) return; var e = emOk(); if (!e) return; msg("Sending…"); drv.sendReset(e).then(function () { msg("If the account exists, a reset link was sent to " + mask(e) + ". Check Inbox and Spam.", "o"); }).catch(function (e) { msg(errText(e), "e"); }); };
   boot();
 })();

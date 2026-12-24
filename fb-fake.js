@@ -10,7 +10,7 @@ window.BDC_FakeFB = function (base) {
     setSession: function () { return Promise.resolve(); },
     onAuth: function (cb) { subs.push(cb); setTimeout(function () { cb(user()); }, 0); },
     signIn: function (e, p) { return post("/auth/signin", { email: e, password: p }).then(function (j) { var u = { email: j.email, uid: "u1", emailVerified: true }; set(u); return u; }); },
-    signInGoogle: function () { return post("/auth/google", {}).then(function (j) { var u = { email: j.email, uid: "g1", emailVerified: true }; set(u); return u; }); },
+    signInGoogle: function (hint) { return post("/auth/google", { hint: hint || "" }).then(function (j) { var u = { email: j.email, uid: "g1", emailVerified: true }; set(u); return u; }); },
     sendReset: function (e) { return post("/auth/reset", { email: e }); },
     sendLink: function (e, url) { return post("/auth/link", { email: e, url: url }); },
     isLink: function (url) { return /[?&]fakeLink=1/.test(url); },

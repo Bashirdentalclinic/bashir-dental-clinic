@@ -4,7 +4,8 @@
   var cfg = window.BDC_FIREBASE || {}, SDK = "https://www.gstatic.com/firebasejs/10.14.1/", ready = null, drv = null;
   function load(src) { return new Promise(function (ok, bad) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function () { bad(new Error("Could not load " + src)); }; document.head.appendChild(s); }); }
   function configured() { return !!(window.BDC_TEST_BACKEND || (cfg.apiKey && cfg.projectId && cfg.authDomain)); }
-  function allowed(u) { return !!u && u.email && u.email.toLowerCase() === String(cfg.adminEmail || "").toLowerCase() && u.emailVerified !== false; }
+  // Client-side check only (convenience): the real gate is firestore.rules. cfg.adminEmail is optional and normally EMPTY (public file); then the address typed on the login page (kept for this tab only) is used.
+  function allowed(u) { if (!u || !u.email || u.emailVerified === false) return false; var a = String(cfg.adminEmail || ""); if (!a) { try { a = sessionStorage.getItem("bdc_admin_email") || ""; } catch (e) {} } return !!a && u.email.toLowerCase() === a.toLowerCase(); }
   function real() {
     var auth = firebase.auth(), db = firebase.firestore(), TS = firebase.firestore.FieldValue.serverTimestamp;
     var norm = function (u) { return u ? { email: u.email, uid: u.uid, emailVerified: u.emailVerified } : null; };
@@ -12,7 +13,7 @@
       setSession: function () { return auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); },
       onAuth: function (cb) { return auth.onAuthStateChanged(function (u) { cb(norm(u)); }); },
       signIn: function (e, p) { return auth.signInWithEmailAndPassword(e, p).then(function (r) { return norm(r.user); }); },
-      signInGoogle: function () { var pr = new firebase.auth.GoogleAuthProvider(); pr.setCustomParameters({ login_hint: cfg.adminEmail, prompt: "select_account" }); return auth.signInWithPopup(pr).then(function (r) { return norm(r.user); }); },
+      signInGoogle: function (hint) { var pr = new firebase.auth.GoogleAuthProvider(); pr.setCustomParameters(hint ? { login_hint: hint, prompt: "select_account" } : { prompt: "select_account" }); return auth.signInWithPopup(pr).then(function (r) { return norm(r.user); }); },
       sendReset: function (e) { return auth.sendPasswordResetEmail(e); },
       sendLink: function (e, url) { return auth.sendSignInLinkToEmail(e, { url: url, handleCodeInApp: true }); },
       isLink: function (url) { return auth.isSignInWithEmailLink(url); },

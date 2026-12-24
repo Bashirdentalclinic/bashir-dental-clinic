@@ -2,7 +2,7 @@
    Secrets (WA_TOKEN, WA_PHONE_ID, OTP_PEPPER) must be set with `firebase functions:secrets:set`, never committed. */
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin"); const crypto = require("crypto"); admin.initializeApp();
-const ADMIN_EMAIL = "bashirdentalclinic1426@gmail.com", ADMIN_WA = "923070745426", TTL_MS = 5 * 60e3, MAX_TRIES = 5, MAX_REQ_PER_H = 3;
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL, ADMIN_WA = "923070745426", TTL_MS = 5 * 60e3, MAX_TRIES = 5, MAX_REQ_PER_H = 3;
 const h = (otp) => crypto.createHash("sha256").update(otp + process.env.OTP_PEPPER).digest("hex");
 exports.requestOtp = onCall({ secrets: ["WA_TOKEN", "WA_PHONE_ID", "OTP_PEPPER"] }, async () => {
   const ref = admin.firestore().doc("otp/admin"), s = (await ref.get()).data() || {}, now = Date.now(), recent = (s.reqs || []).filter((t) => now - t < 3600e3);

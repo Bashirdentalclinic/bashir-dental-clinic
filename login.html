@@ -28,18 +28,18 @@
   <div id="nocfg" hidden class="geo bad"><b>Staff login is not set up yet.</b> Follow <code>docs/SETUP_FIREBASE_UR.md</code> (about 15 minutes, free), then paste the Firebase values into <code>firebase-config.js</code>. Until then use the GitHub-token publishing in <a href="admin.html">Website Settings</a>.</div>
   <div id="geo" class="geo" hidden></div>
   <button type="button" class="btn ghost" id="btnGeo" hidden>📍 Check my location / میری لوکیشن چیک کریں</button>
+  <div id="emBox"><label for="em">Admin Gmail / ایڈمن جی میل</label><input type="email" id="em" name="email" form="formPw" autocomplete="username" placeholder="admin e-mail address" required></div>
   <div id="stepLink" hidden>
-    <div class="geo bad"><b>Extra check needed (you are not at the clinic).</b> Step 1 of 2: we send a one-time sign-in link to the clinic Gmail <b class="maskA"></b>. Open it on this phone/computer, then come back for Step 2 (password).</div>
+    <div class="geo bad"><b>Extra check needed (you are not at the clinic).</b> Step 1 of 2: we send a one-time sign-in link to the admin Gmail <b class="maskA"></b> (type it in the box below first). Open it on this phone/computer, then come back for Step 2 (password).</div>
     <button type="button" class="btn primary" id="btnSendLink">✉ Send me the sign-in link</button>
   </div>
   <div id="stepPw" hidden>
     <div class="tabs2" id="mtabs" role="tablist"></div>
     <form id="formPw" autocomplete="on" novalidate>
-      <label for="em">Clinic e-mail / ای میل</label><input type="email" id="em" name="email" autocomplete="username" readonly>
       <label for="pw">Password / پاس ورڈ</label><input type="password" id="pw" name="password" autocomplete="current-password" required>
       <button type="submit" class="btn primary" id="btnPw">🔐 Sign in</button>
     </form>
-    <div id="pGoogle" hidden><p class="sub">Sign in with the clinic’s Google account (<b class="maskA"></b>). Any other Google account is refused.</p><button type="button" class="btn primary" id="btnGoogle">Sign in with Google</button></div>
+    <div id="pGoogle" hidden><p class="sub">Sign in with the admin’s Google account (<b class="maskA"></b>). Any other Google account is refused.</p><button type="button" class="btn primary" id="btnGoogle">Sign in with Google</button></div>
     <div id="pLink" hidden><p class="sub">No password needed: we e-mail a one-time link to <b class="maskA"></b>.</p><button type="button" class="btn primary" id="btnLink2">✉ Send sign-in link</button></div>
     <div id="pForgot" hidden>
       <p class="sub"><b>Forgot the password?</b> Use these, in this order:</p>
@@ -52,7 +52,7 @@
   </div>
   <div class="msg" id="msg" role="status"></div>
   <details><summary>Why this page? / یہ صفحہ کیوں؟</summary>
-    <p>Only the clinic Gmail can sign in. Signing in lets you change the website (team, prices, timings, pictures, colours…). It does <b>not</b> give access to patient records (those never leave the clinic app).</p>
+    <p>Only the admin Gmail can sign in. Signing in lets you change the website (team, prices, timings, pictures, colours…). It does <b>not</b> give access to patient records (those never leave the clinic app).</p>
     <p><b>About the location check:</b> a browser location check can be faked, so it is only an extra layer. The real protection is the Firebase account check, done on Google’s servers.</p>
   </details>
   <a class="back" href="index.html">← Back to the website</a>

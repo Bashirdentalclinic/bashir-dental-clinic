@@ -5,10 +5,11 @@ rules_version = '2';
 // Keep this on its OWN Firebase project — never on the clinic app's sync project (separate quotas + separate rules).
 //   • everybody may READ siteContent + siteImages (that is what the public website shows)
 //   • only the clinic's own verified Google account may WRITE them
-// To change who is admin: edit adminEmails() and redeploy (firebase deploy --only firestore:rules).
+// To set/change the admin: in Firebase console → Firestore → Rules replace ADMIN_EMAIL_HERE with the real address and press Publish.
+// (Do not commit the real address to the public repository. Tests substitute a fake address for the placeholder.)
 service cloud.firestore {
   match /databases/{database}/documents {
-    function adminEmails() { return ['bashirdentalclinic1426@gmail.com']; }   // optional backup admin: add a second address here
+    function adminEmails() { return ['ADMIN_EMAIL_HERE']; }   // PLACEHOLDER in the public repo. Paste the real admin Gmail ONLY in the Firebase console rules editor (never commit it). Optional backup admin: add a second address.
     // email_verified == true protects against a stranger registering the clinic address before the owner does.
     function isAdmin() { return request.auth != null && request.auth.token.email in adminEmails() && request.auth.token.email_verified == true; }
 
