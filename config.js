@@ -14,8 +14,8 @@ window.CLINIC = {
   email: "bashirdentalclinic1426@gmail.com",
   address: { en: "Main Highway Road, near Ibrar Petroleum, Faqirwali, District Bahawalnagar",
              ur: "مین ہائی وے روڈ، ابرار پیٹرولیم کے قریب، فقیر والی، ضلع بہاولنگر" },
-  mapsLink: "https://maps.google.com/maps?cid=9540975023201938878",
-  mapsEmbed: "https://www.google.com/maps?q=Bashir+Dental+Clinic+Main+Highway+Road+Faqirwali&output=embed",
+  // Exact clinic location (Google Plus Code). lat/lng optional: fill them (e.g. "29.2xxxx") once known and they are used instead of the query.
+  location: { plusCode: "F28P+F24", address: { en: "F28P+F24, Fort Abbas - Haroonabad Rd, Faqir Wali, Pakistan", ur: "F28P+F24، فورٹ عباس – ہارون آباد روڈ، فقیر والی، پاکستان" }, query: "F28P+F24 Faqir Wali, Pakistan", lat: "", lng: "" },
 
   // --- Timings (24-hour clock, Pakistan time). Empty [] = closed that day. ---
   // tbc:true on a day shows a "to be confirmed" note on the website (remove it once confirmed).
@@ -46,7 +46,13 @@ window.CLINIC = {
         show: { designation: true, qualifications: true, pmdc: false, experience: true, specialities: false, bio: false, past: false, languages: false, timings: false, phone: false, note: true } }
     ],
     staff: [
-      // { id: "s1", archived: false, name: {en:"", ur:""}, designation: {en:"Receptionist", ur:"ریسپشنسٹ"}, bio: {en:"", ur:""}, photo: "", show: true }
+      // position: "before" = shown before the dentists (owner), "after" = after them. phone = optional call/WhatsApp contact.
+      { id: "s-khalid", archived: false, position: "before", name: { en: "Dr. Khalid Mahmood", ur: "ڈاکٹر خالد محمود" },
+        qualifications: { en: "DHMS", ur: "DHMS" }, designation: { en: "Owner & In-charge (Main Admin)", ur: "مالک اور انچارج" }, bio: { en: "", ur: "" },
+        phone: "0300-6180138", photo: "images/team/khalid-mahmood.webp", alt: { en: "Dr. Khalid Mahmood, owner and in-charge of Bashir Dental Clinic", ur: "ڈاکٹر خالد محمود، بشیر ڈینٹل کلینک کے مالک اور انچارج" }, show: true },
+      { id: "s-basit", archived: false, position: "after", name: { en: "Abdul Basit", ur: "عبدالباسط" },
+        qualifications: { en: "", ur: "" }, designation: { en: "Manager", ur: "مینیجر" }, bio: { en: "", ur: "" },
+        phone: "", photo: "images/team/abdul-basit.webp", alt: { en: "Abdul Basit, manager of Bashir Dental Clinic", ur: "عبدالباسط، بشیر ڈینٹل کلینک کے مینیجر" }, show: true }
     ]
   },
 

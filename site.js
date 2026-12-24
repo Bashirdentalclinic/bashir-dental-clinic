@@ -182,7 +182,7 @@
   function initials(n) { return (n || "?").replace(/^dr\.?\s*/i, "").split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase(); }
   function pcard(d, isDentist, full) {
     var sh = d.show || {}, show = function (k) { return sh[k] === true; }, name = L(d.name) || (d.name && d.name.en) || "";
-    var avatar = '<div class="avatar" aria-hidden="true">' + (d.photo ? '<img src="' + esc(d.photo) + '" alt="" loading="lazy">' : esc(initials(name))) + "</div>";
+    var avatar = '<div class="avatar">' + (d.photo ? '<img src="' + esc(d.photo) + '" alt="' + esc(L(d.alt) || name) + '" loading="lazy" width="120" height="120">' : esc(initials(name))) + "</div>";
     var role = L(d.designation) ? '<div class="role">' + esc(L(d.designation)) + "</div>" : "";
     var meta = [];
     if (isDentist) {
@@ -201,8 +201,13 @@
       if (show("note") && L(d.note)) li.push(esc(L(d.note)));
       var bio = show("bio") && L(d.bio) ? '<p class="bio">' + esc(L(d.bio)) + "</p>" : "";
       if (li.length || bio) det = (full ? '<div style="text-align:start">' : '<details><summary>' + esc(t("profile", "View profile")) + '</summary>') + bio + (li.length ? '<ul class="checks">' + li.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : "") + (full ? "</div>" : "</details>");
-    } else if (L(d.bio)) det = '<p class="bio">' + esc(L(d.bio)) + "</p>";
-    return '<article class="pcard' + (isDentist ? "" : " small") + '">' + avatar + "<h3>" + esc(name) + "</h3>" + role + (meta.length ? '<div class="meta">' + meta.join(" · ") + "</div>" : "") + det + "</article>";
+    } else {
+      if (L(d.qualifications)) meta.push(esc(L(d.qualifications)));
+      var dl = "";
+      if (d.phone) { var dg = d.phone.replace(/\D/g, ""), wa = dg.replace(/^0/, "92"); dl = '<div class="row-btns" style="margin-top:12px"><a class="btn btn-outline" href="tel:' + esc(d.phone) + '" dir="ltr">' + icon("phone", "") + esc(d.phone) + '</a><a class="btn btn-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + sIcon("whatsapp") + "WhatsApp</a></div>"; }
+      det = (L(d.bio) ? '<p class="bio">' + esc(L(d.bio)) + "</p>" : "") + dl;
+    }
+    return '<article class="pcard">' + avatar + "<h3>" + esc(name) + "</h3>" + role + (meta.length ? '<div class="meta">' + meta.join(" · ") + "</div>" : "") + det + "</article>";
   }
   function updateLd() {
     var old = document.getElementById("ldDentist"); if (!old) return;
@@ -210,10 +215,16 @@
     days.forEach(function (d) { (C.hours[d] || []).forEach(function (r) { var p = r.split("-"); spec.push({ "@type": "OpeningHoursSpecification", dayOfWeek: d, opens: p[0], closes: p[1] }); }); });
     var base = location.href.split("#")[0].split("?")[0].replace(/[^\/]*$/, "");
     var ld = { "@context": "https://schema.org", "@type": "Dentist", name: C.name.en, url: base, logo: base + "assets/logo.png", image: base + "assets/poster.webp", telephone: C.phones[0].tel, email: C.email, priceRange: "Rs 1,000 - Rs 80,000",
-      address: { "@type": "PostalAddress", streetAddress: "Main Highway Road, near Ibrar Petroleum", addressLocality: "Faqirwali", addressRegion: "Punjab", addressCountry: "PK" }, hasMap: C.mapsLink, openingHoursSpecification: spec,
+      address: { "@type": "PostalAddress", streetAddress: C.location.plusCode + ", Fort Abbas - Haroonabad Rd", addressLocality: "Faqirwali", addressRegion: "Punjab", addressCountry: "PK" }, hasMap: mapUrls().search, openingHoursSpecification: spec,
+      geo: (C.location.lat && C.location.lng) ? { "@type": "GeoCoordinates", latitude: C.location.lat, longitude: C.location.lng } : undefined,
       employee: visDentists().map(function (d) { return { "@type": "Person", name: d.name.en, jobTitle: (d.designation && d.designation.en) || "Dentist" }; }), sameAs: C.social.map(function (x) { return x.url; }) };
     old.textContent = JSON.stringify(ld);
   }
+  function mapUrls() {
+    var l = C.location || {}, q = (l.lat && l.lng) ? l.lat + "," + l.lng : (l.query || l.plusCode || ""), e = encodeURIComponent(q);
+    return { embed: "https://www.google.com/maps?q=" + e + "&output=embed", search: "https://www.google.com/maps/search/?api=1&query=" + e, dir: "https://www.google.com/maps/dir/?api=1&destination=" + e };
+  }
+  function applyMaps() { var u = mapUrls().embed; document.querySelectorAll("iframe[data-map]").forEach(function (f) { if (f.getAttribute("src") !== u) f.setAttribute("src", u); }); }
   function applyImages() { var im = S.images || {}; document.querySelectorAll("[data-img]").forEach(function (el) { var u = im[el.dataset.img]; if (u) el.src = u; }); }
   function bindBA() { document.querySelectorAll("[data-ba]").forEach(function (b) { var r = b.querySelector("input"), a = b.querySelector(".after"), rtl = document.documentElement.dir === "rtl"; function set() { var v = +r.value; a.style.clipPath = rtl ? "inset(0 " + v + "% 0 0)" : "inset(0 0 0 " + v + "%)"; } r.oninput = set; set(); }); }
 
@@ -297,6 +308,13 @@
       if (C.show.team === false || !list.length) { var sec = el.closest("section"); if (sec) sec.hidden = true; return ""; }
       return list.map(function (d) { return pcard(d, true, full); }).join("");
     },
+    team: function (el) {
+      var st = visStaff(), ds = visDentists(), full = el.dataset.full === "1", sec = el.closest("section");
+      var all = st.filter(function (x) { return x.position === "before"; }).map(function (x) { return pcard(x, false, false); })
+        .concat(ds.map(function (x) { return pcard(x, true, full); }), st.filter(function (x) { return x.position !== "before"; }).map(function (x) { return pcard(x, false, false); }));
+      if (C.show.team === false || !all.length) { if (sec) sec.hidden = true; return ""; }
+      return all.join("");
+    },
     staff: function (el) {
       var list = visStaff(), sec = el.closest("section");
       if (C.show.team === false || !list.length) { if (sec) sec.hidden = true; return ""; }
@@ -332,7 +350,8 @@
     social: function () { return C.social.map(function (s) { return '<a class="btn btn-outline" href="' + s.url + '" target="_blank" rel="noopener">' + sIcon(s.id).replace("<svg", '<svg style="fill:currentColor"') + s.label + "</a>"; }).join(" "); },
     address: function () { return esc(L(C.address)); },
     phones: function () { return phoneLinks(); },
-    mapbtn: function () { return '<a class="btn btn-outline" href="' + C.mapsLink + '" target="_blank" rel="noopener">' + icon("pin", "") + esc(t("openmap", "Open in Google Maps")) + "</a>"; },
+    mapbtn: function () { var m = mapUrls(); return '<p class="loc"><strong>' + icon("pin", "") + " " + esc(t("pluscode", "Plus Code")) + ': <bdi dir="ltr">' + esc(C.location.plusCode) + "</bdi></strong><br>" + esc(L(C.location.address)) + '</p><div class="row-btns" style="justify-content:flex-start"><a class="btn btn-outline" href="' + m.search + '" target="_blank" rel="noopener">' + icon("pin", "") + esc(t("openmap", "Open in Google Maps")) + '</a><a class="btn btn-primary" href="' + m.dir + '" target="_blank" rel="noopener">' + esc(t("getdir", "Get directions")) + "</a></div>"; },
+    mapbtn_old: function () { return '<a class="btn btn-outline" href="' + C.mapsLink + '" target="_blank" rel="noopener">' + icon("pin", "") + esc(t("openmap", "Open in Google Maps")) + "</a>"; },
     googlereview: function () { return '<a class="btn btn-outline" href="' + C.googleReviews + '" target="_blank" rel="noopener"><span class="arrow">' + esc(t("allreviews", "See all Google reviews")) + '</span></a> <a class="btn btn-outline" href="' + C.googleReview + '" target="_blank" rel="noopener">' + esc(t("writereview", "Write a review")) + "</a>"; },
     cta: function () { return '<a class="btn btn-primary" href="contact.html#booking">' + icon("cal", "") + esc(t("book", "Book Appointment")) + '</a> <a class="btn btn-wa" style="margin-inline-start:6px" href="https://wa.me/' + C.whatsapp + '" target="_blank" rel="noopener">' + sIcon("whatsapp") + "WhatsApp</a>"; },
     heroactions: function () { return '<a class="btn btn-primary" href="contact.html#booking">' + icon("cal", "") + esc(t("book", "Book Appointment")) + '</a><a class="btn btn-outline-white" href="services.html">' + esc(t("explore", "Explore Services")) + '</a><a class="btn btn-outline-white" href="tel:' + C.phones[0].tel + '">' + icon("phone", "") + C.phones[0].label + "</a>"; }
@@ -359,7 +378,7 @@
     document.addEventListener("keydown", function (e) { if (!lb.classList.contains("open")) return; if (e.key === "Escape") close(); if (e.key === "ArrowLeft") show(idx - (lang === "ur" ? -1 : 1)); if (e.key === "ArrowRight") show(idx + (lang === "ur" ? -1 : 1)); });
   }
 
-  function renderAll() { renderShell(); renderBlocks(); applyStatic(); applyImages(); bindBA(); updateLd(); document.dispatchEvent(new CustomEvent("bdc:render", { detail: { lang: lang } })); }
+  function renderAll() { renderShell(); renderBlocks(); applyStatic(); applyImages(); applyMaps(); bindBA(); updateLd(); document.dispatchEvent(new CustomEvent("bdc:render", { detail: { lang: lang } })); }
   function setLang(l) { lang = l; try { localStorage.setItem("bdc_lang", l); } catch (e) {} renderAll(); }
   function boot() {
     C.treatments = clone(window.CLINIC_TREATMENTS || []); C.facilities = clone(window.CLINIC_FACILITIES || []);

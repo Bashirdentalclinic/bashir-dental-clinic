@@ -123,7 +123,7 @@
     DAYS.forEach(function (d) { h += '<label class="f">' + d + ' <small>e.g. 09:00-14:00, 15:30-19:00 &nbsp;(leave empty = closed)</small><input type="text" data-hours="' + d + '" value="' + esc(hoursStr(d)) + '"></label>' + '<label class="chk" style="margin-bottom:8px"><input type="checkbox" data-p="hoursTbc.' + d + '" data-t="bool"' + (E.hoursTbc && E.hoursTbc[d] ? " checked" : "") + '> "time to be confirmed" note on ' + d + "</label>"; });
     return '<div class="card"><h2>Clinic details / کلینک کی تفصیل</h2><div class="grid2">' + BI("Clinic name", "name") + BI("Tagline", "tagline") + F("WhatsApp number", "whatsapp", { hint: "digits only, with country code, e.g. 923070745426" }) + F("Email", "email", { kind: "email" }) +
       F("Phone 1 — shown as", "phones.0.label") + F("Phone 1 — dial number", "phones.0.tel", { hint: "+92…" }) + F("Phone 2 — shown as", "phones.1.label") + F("Phone 2 — dial number", "phones.1.tel") +
-      BI("Address", "address", { area: true }) + F("Google Maps link", "mapsLink", { kind: "url" }) + "</div></div>" +
+      BI("Address", "address", { area: true }) + F("Plus Code", "location.plusCode", { hint: "e.g. F28P+F24" }) + F("Map search text", "location.query", { hint: "used by the map & directions" }) + BI("Location address text", "location.address", { area: true }) + F("Latitude (optional)", "location.lat", { hint: "e.g. 29.2xxxx" }) + F("Longitude (optional)", "location.lng", { hint: "e.g. 72.8xxxx" }) + "</div></div>" +
       '<div class="card"><h2>Timings / اوقات</h2><p class="hint">24-hour clock, Pakistan time. Two ranges separated by a comma.</p><div class="grid2">' + h + "</div></div>";
   }
   document.addEventListener("input", function (e) {
@@ -154,7 +154,7 @@
       '<button type="button" class="btn ghost sm" data-mv="staff:' + i + ':-1"' + (i === 0 ? " disabled" : "") + '>↑</button><button type="button" class="btn ghost sm" data-mv="staff:' + i + ':1"' + (i === n - 1 ? " disabled" : "") + ">↓</button>" +
       '<button type="button" class="btn ghost sm" data-photo="staff:' + i + '">📷 Photo</button>' + (d.photo ? '<button type="button" class="btn ghost sm" data-nophoto="staff:' + i + '">Remove photo</button>' : "") +
       (arch ? '<button type="button" class="btn ghost sm" data-arch="staff:' + i + ':0">↩ Restore</button><button type="button" class="btn danger sm" data-del="staff:' + i + '">Delete for good</button>' : '<button type="button" class="btn danger sm" data-arch="staff:' + i + ':1">Left the clinic</button>') + "</div>" +
-      '<div class="grid2">' + BI("Name", b + "name") + BI("Designation", b + "designation", { ph: "Receptionist / Assistant / Technician" }) + BI("Short bio (optional)", b + "bio", { area: true }) + "</div>" + CHK("Show on website", b + "show") + "</div>";
+      '<div class="grid2">' + BI("Name", b + "name") + BI("Designation", b + "designation", { ph: "Receptionist / Assistant / Technician" }) + BI("Qualification (optional, e.g. DHMS)", b + "qualifications") + F("Phone for call/WhatsApp (optional)", b + "phone") + '<label class="f">Position on the Team list<select data-p="' + b + 'position" data-t="text"><option value="after"' + (d.position !== "before" ? " selected" : "") + '>After the dentists</option><option value="before"' + (d.position === "before" ? " selected" : "") + '>Before the dentists (owner / in-charge)</option></select></label>' + BI("Short bio (optional)", b + "bio", { area: true }) + "</div>" + CHK("Show on website", b + "show") + "</div>";
   }
   function VIEWS_TEAM() {
     var ds = E.team.dentists, st = E.team.staff;
