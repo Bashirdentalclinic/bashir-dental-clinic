@@ -143,7 +143,7 @@
 
 
   // ---- treatments / team helpers ----
-  var PHOTOS = { checkup: "xray-patient", braces: "aligner", extraction: "treatment", implants: "implant-model", crown: "implant-model", veneers: "implant-model", scaling: "dental-exam", filling: "dental-exam", rct: "dental-exam", gum: "dental-exam", kids: "toothbrush", whitening: "toothbrush", dentures: "dentist-tools", emergency: "consultation" };
+  var PHOTOS = { checkup: ["images/tx/xray-tablet.webp", "images/xray-patient.webp"], braces: ["images/tx/braces-1.webp", "images/tx/braces-2.webp", "images/aligner.webp"], extraction: ["images/treatment.webp"], implants: ["images/implant-model.webp"], crown: ["images/tx/shade-guide.webp", "images/implant-model.webp"], veneers: ["images/tx/shade-guide.webp"], scaling: ["images/tx/scaling-patient.webp", "images/tx/scaling-3d-1.webp", "images/tx/scaling-3d-2.webp"], filling: ["images/tx/filling-composite.webp", "images/tx/filling-types.webp"], rct: ["images/tx/rct-3d.webp", "images/tx/rct-steps.webp", "images/tx/rct-diagram.webp"], gum: ["images/tx/scaling-3d-1.webp", "images/dental-exam.webp"], kids: ["images/toothbrush.webp"], whitening: ["images/tx/whitening-before-after.webp", "images/tx/whitening-light.webp"], dentures: ["images/dentist-tools.webp"], emergency: ["images/consultation.webp"] };
   function visTreatments() { return (C.treatments || []).filter(function (x) { return x.show !== false; }); }
   function priceTag(x) { var p = x.price; if (!p) return '<span class="tag">' + esc(t("ask", "Price confirmed at clinic")) + "</span>"; return '<span class="tag">' + esc(t("from", "from Rs") + " " + p.from + (p.to ? " – " + p.to : "")) + "</span>"; }
   function posterBtn(x, small) {
@@ -167,7 +167,7 @@
     var p = x.price, price = "";
     if (p) price = '<div class="fact price"><small>' + esc(t("ref.price", "Reference price")) + "</small><b>" + esc(t("from", "from Rs") + " " + p.from + (p.to ? " – " + p.to : "")) + "</b>" + (p.note ? '<div style="font-size:.84rem;color:var(--muted);margin-top:4px">' + esc(L(p.note)) + "</div>" : "") + '<div style="font-size:.78rem;color:var(--muted);margin-top:4px">' + esc(t("ref.note", "Prices are for reference and can vary. The final cost is confirmed after a check-up.")) + "</div></div>";
     else price = '<div class="fact price"><small>' + esc(t("ref.price", "Reference price")) + "</small><b>" + esc(L(x.priceNote) || t("ask", "Price confirmed at clinic")) + "</b></div>";
-    var photo = x.photo || (PHOTOS[x.id] ? "images/" + PHOTOS[x.id] + ".webp" : "");
+    var photos = x.photo ? [x.photo] : (PHOTOS[x.id] || []);
     var faq = (x.faqs || []).map(function (f) { return "<details><summary>" + esc(L(f.q)) + "</summary><p>" + esc(L(f.a)) + "</p></details>"; }).join("");
     var cmp = C.show.comparison !== false && x.compare ? '<h4>' + esc(t("compare", "Compare the options")) + '</h4><div class="cmp">' + x.compare.map(function (c) { return '<div class="card"><h5>' + esc(L(c.title)) + "</h5><p>" + esc(L(c.text)) + "</p>" + (c.price ? "<b>" + esc(c.price) + "</b>" : "") + "</div>"; }).join("") + "</div>" : "";
     return '<section class="tx" id="' + x.id + '"><div class="wrap"><div class="tx-head"><div class="icon-box">' + icon(x.icon, "") + "</div><h2>" + esc(L(x.title)) + "</h2></div>" +
@@ -176,7 +176,7 @@
       '<h4>' + esc(t("aftercare", "Aftercare")) + "</h4>" + listHtml(L(x.aftercare)) + (faq ? '<h4>' + esc(t("faq", "Common questions")) + '</h4><div class="faq" style="margin:0;max-width:none">' + faq + "</div>" : "") + cmp +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><a class="btn btn-primary" href="contact.html?treatment=' + x.id + '#booking">' + icon("cal", "") + esc(t("booktx", "Book this treatment")) + '</a><button type="button" class="btn btn-outline" data-video="' + x.id + '">▶ ' + esc(t("vid.watch", "Watch how it is done")) + "</button></div></div>" +
       '<div><h4 style="margin-top:0">' + esc(t("howdone", "How it is done — step by step")) + "</h4>" + listHtml(L(x.steps), "timeline") + posterBtn(x) + '<p class="vlabel">' + esc(t("vid.label", "Illustrative animation — not a real patient.")) + "</p>" +
-      (photo ? '<div class="photo" style="margin-top:16px"><img src="' + photo + '" loading="lazy" width="900" height="600" alt="' + esc(L(x.title)) + " — " + esc(t("illus", "illustrative photo")) + '"></div><p class="vlabel">' + esc(t("illus.cap", "Generic stock photo, not our patient.")) + "</p>" : "") +
+      (photos.length ? '<div class="tx-photos">' + photos.map(function (ph) { return '<div class="photo"><img src="' + ph + '" loading="lazy" alt="' + esc(L(x.title)) + " — " + esc(t("illus", "illustrative photo")) + '"></div>'; }).join("") + '</div><p class="vlabel">' + esc(t("illus.cap", "Generic stock photo, not our patient.")) + "</p>" : "") +
       (x.slider ? '<h4>' + esc(t("ba.title", "Before / after (sample)")) + "</h4>" + sliderHtml(x.slider) : "") + "</div></div></div></section>";
   }
   function initials(n) { return (n || "?").replace(/^dr\.?\s*/i, "").split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase(); }

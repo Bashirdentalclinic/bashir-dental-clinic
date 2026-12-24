@@ -30,3 +30,5 @@ Added for treatment pages (Unsplash License; Unsplash CDN photo id):
 | dental-exam.webp | photo-1606811971618-4486d14f3f99 |
 | xray-patient.webp | photo-1667133295315-820bb6481730 |
 | toothbrush.webp | photo-1609840112855-9ab5ad8f66e4 |
+
+| tx/*.webp (14 files) | Photos and diagrams supplied by the clinic owner for the treatment pages (found by the owner online; replace with own clinic photos when available — the owner is responsible for their licence). |

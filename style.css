@@ -493,3 +493,7 @@ html[lang=ur] .fact small{text-transform:none;letter-spacing:0}
 .clinic-vids{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:18px;justify-content:center;margin-top:22px}
 .clinic-vids video{width:100%;aspect-ratio:9/16;border-radius:16px;background:#000;box-shadow:0 10px 28px rgba(4,112,181,.25)}
 @media(max-width:700px){.poster-row{grid-template-columns:1fr}.clinic-vids{grid-template-columns:1fr 1fr;gap:10px}}
+
+.tx-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px;align-items:start}
+.tx-photos .photo{border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(4,112,181,.18);background:#fff}
+.tx-photos .photo img{display:block;width:100%;height:auto}
