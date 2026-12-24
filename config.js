@@ -175,3 +175,51 @@ window.CLINIC_THEMES = {
   violet:  { label: { en: "Soft violet", ur: "ہلکا جامنی" },            primary: "#5B5BD6", secondary: "#1E1B4B", accent: "#F59E0B", bg: "#FFFFFF", text: "#1B1A33" }
 };
 window.CLINIC.theme = Object.assign({ preset: "poster" }, window.CLINIC_THEMES.poster);
+
+/* ---- Staff login (see login.html). geofence = optional "be near the clinic" check (a convenience only; real security is the Firebase sign-in).
+        lat/lng = decoded from the Plus Code F28P+F24 (Faqir Wali), verified with the open-location-code algorithm. ---- */
+window.CLINIC.staffLogin = { geofence: true, radiusM: 100, maxAccuracyM: 150, lat: 29.4661375, lng: 73.0350781 };
+
+/* ---- Notice bar (top of every page; holiday / timing change / announcement) and emergency banner ---- */
+window.CLINIC.notice = { on: false, text: { en: "", ur: "" }, link: "", tone: "info" };       // tone: info | warn
+window.CLINIC.closures = [];   // [{from:"2026-03-20", to:"2026-03-23", note:{en:"Closed for Eid", ur:"عید کی چھٹیاں"}}]
+window.CLINIC.emergency = { banner: true, text: { en: "Dental emergency? Call now", ur: "دانت کی ایمرجنسی؟ ابھی کال کریں" } };
+window.CLINIC.payments = { show: false, text: { en: "", ur: "" } };   // payment methods: fill in only what the clinic really accepts, then switch on
+window.CLINIC.features = { quickActions: true, backToTop: true, a11yToolbar: true, share: true, counters: true, finder: true };
+
+/* ---- Layout / design (a "design" = colours + fonts + shapes + hero + header). Changed in Website Settings → Design. ---- */
+window.CLINIC.layout = { design: "classic", hero: "split", header: "light", radius: 18, cards: "soft", fontEn: "Poppins", fontUr: "Noto Naskh Arabic",
+  order: ["hero", "stats", "services", "finder", "treatments", "facilities", "videos", "why", "prices", "doctor", "timings", "gallery", "reviews", "faq", "social", "cta"], hidden: {} };
+window.CLINIC_SECTIONS = { hero: "Hero / ہیرو", stats: "Highlights / نمایاں باتیں", services: "Core services / خدمات", finder: "Problem finder / مسئلہ تلاش", treatments: "Treatments overview / علاج", facilities: "Why choose us / سہولتیں", videos: "Watch how it is done / ویڈیوز",
+  why: "Painless dentistry / تعارف", prices: "Prices / ریٹ", doctor: "Dentists / ڈاکٹر", timings: "Timings & map / اوقات", gallery: "Inside the clinic / گیلری", reviews: "Reviews / رائے", faq: "FAQ / سوالات", social: "Follow & review / سوشل", cta: "Booking banner / بکنگ" };
+window.CLINIC_FONTS = { Poppins: "Poppins:wght@400;500;600;700;800", Nunito: "Nunito:wght@400;600;700;800", "Playfair Display": "Playfair+Display:wght@500;600;700;800", Montserrat: "Montserrat:wght@400;500;600;700;800", Quicksand: "Quicksand:wght@500;600;700", Inter: "Inter:wght@400;500;600;700" };
+window.CLINIC_FONTS_UR = { "Noto Naskh Arabic": "Noto+Naskh+Arabic:wght@400;600;700", "Amiri": "Amiri:wght@400;700", "Noto Kufi Arabic": "Noto+Kufi+Arabic:wght@400;600;700", "Noto Nastaliq Urdu": "Noto+Nastaliq+Urdu:wght@400;600;700" };
+window.CLINIC_DESIGNS = {
+  classic: { label: { en: "Classic Blue (default)", ur: "کلاسک نیلا" }, theme: "poster", layout: { hero: "split", header: "light", radius: 18, cards: "soft", fontEn: "Poppins", fontUr: "Noto Naskh Arabic" } },
+  mint:    { label: { en: "Fresh Mint-Blue", ur: "تازہ پودینہ نیلا" }, colors: { primary: "#0E8A9D", secondary: "#0B3B4F", accent: "#FFB703", bg: "#F5FCFC", text: "#102A33" }, layout: { hero: "center", header: "light", radius: 26, cards: "soft", fontEn: "Nunito", fontUr: "Noto Naskh Arabic" } },
+  royal:   { label: { en: "Royal Navy-Gold", ur: "شاہی نیوی گولڈ" }, colors: { primary: "#1B3A6B", secondary: "#0A1730", accent: "#D4A017", bg: "#FFFFFF", text: "#101B30" }, layout: { hero: "image", header: "dark", radius: 6, cards: "outline", fontEn: "Playfair Display", fontUr: "Amiri" } },
+  pastel:  { label: { en: "Soft Pastel", ur: "ہلکے پیسٹل رنگ" }, colors: { primary: "#5B8DEF", secondary: "#2D3A63", accent: "#FF8FA3", bg: "#FBFAFF", text: "#27304F" }, layout: { hero: "center", header: "light", radius: 30, cards: "flat", fontEn: "Quicksand", fontUr: "Noto Nastaliq Urdu" } },
+  bold:    { label: { en: "Bold Modern", ur: "جدید نمایاں" }, colors: { primary: "#0057FF", secondary: "#0A0A23", accent: "#FFD400", bg: "#FFFFFF", text: "#0A0A23" }, layout: { hero: "split", header: "dark", radius: 10, cards: "outline", fontEn: "Montserrat", fontUr: "Noto Kufi Arabic" } },
+  dark:    { label: { en: "Dark", ur: "ڈارک" }, colors: { primary: "#4DB3F5", secondary: "#0B1220", accent: "#F5A31A", bg: "#0F1A2B", text: "#E6EEF7" }, dark: true, layout: { hero: "center", header: "dark", radius: 18, cards: "soft", fontEn: "Inter", fontUr: "Noto Naskh Arabic" } }
+};
+
+/* ---- "Build your own estimate" catalogue (estimate.html). Reference prices from the clinic's own price list.
+        mode: tooth = patient marks teeth, flat = quantity stepper. open:true = a "from" price (final cost can be higher). Edit in Website Settings → Estimator. ---- */
+window.CLINIC.estimator = { on: true,
+  disclaimer: { en: "Reference estimate only. The final treatment plan and cost are confirmed by the dentist after examination; prices may go up or down.", ur: "یہ صرف حوالہ تخمینہ ہے۔ حتمی علاج اور خرچ معائنے کے بعد ڈاکٹر طے کرے گا؛ ریٹ کم یا زیادہ ہو سکتے ہیں۔" },
+  items: [
+    { id: "filling", name: { en: "Filling", ur: "فلنگ" }, unit: { en: "per tooth", ur: "فی دانت" }, mode: "tooth", min: 1000, max: 2500, visible: true },
+    { id: "gic", name: { en: "GIC filling (high quality)", ur: "GIC فلنگ (اعلیٰ معیار)" }, unit: { en: "per tooth", ur: "فی دانت" }, mode: "tooth", min: 2000, max: 2000, visible: true },
+    { id: "rct", name: { en: "Root canal treatment (RCT)", ur: "روٹ کینال (RCT)" }, unit: { en: "per tooth", ur: "فی دانت" }, mode: "tooth", min: 4000, max: 4000, open: true, visible: true },
+    { id: "ext1", name: { en: "Simple extraction", ur: "سادہ ایکسٹریکشن" }, unit: { en: "per tooth", ur: "فی دانت" }, mode: "tooth", min: 1500, max: 1500, visible: true },
+    { id: "ext2", name: { en: "Complicated extraction", ur: "مشکل ایکسٹریکشن" }, unit: { en: "per tooth", ur: "فی دانت" }, mode: "tooth", min: 2000, max: 10000, visible: true },
+    { id: "crown3d", name: { en: "Crown / bridge unit — 3D PFM (Noritake)", ur: "کراؤن / برج یونٹ — 3D PFM (نوریتاکے)" }, unit: { en: "per tooth/unit", ur: "فی دانت/یونٹ" }, mode: "tooth", min: 5000, max: 5000, visible: true },
+    { id: "crownvita", name: { en: "Crown / bridge unit — 3D Vita", ur: "کراؤن / برج یونٹ — 3D وٹا" }, unit: { en: "per tooth/unit", ur: "فی دانت/یونٹ" }, mode: "tooth", min: 6000, max: 6000, visible: true },
+    { id: "crownpfm", name: { en: "Crown / bridge unit — PFM", ur: "کراؤن / برج یونٹ — PFM" }, unit: { en: "per tooth/unit", ur: "فی دانت/یونٹ" }, mode: "tooth", min: 6000, max: 6000, visible: true },
+    { id: "zir", name: { en: "Crown / bridge unit — Zirconia (by block)", ur: "کراؤن / برج یونٹ — زرکونیا (بلاک کے مطابق)" }, unit: { en: "per tooth/unit", ur: "فی دانت/یونٹ" }, mode: "tooth", min: 10000, max: 20000, visible: true },
+    { id: "pdent", name: { en: "Partial denture", ur: "جزوی ڈینچر" }, unit: { en: "per tooth", ur: "فی دانت" }, mode: "tooth", min: 1200, max: 1500, visible: true },
+    { id: "scale", name: { en: "Scaling with polishing", ur: "اسکیلنگ مع پالشنگ" }, unit: { en: "per session", ur: "فی سیشن" }, mode: "flat", min: 4000, max: 4000, open: true, visible: true },
+    { id: "white", name: { en: "Teeth whitening (bleaching)", ur: "دانتوں کی وائٹننگ" }, unit: { en: "per course", ur: "فی کورس" }, mode: "flat", min: 20000, max: 20000, open: true, visible: true },
+    { id: "fdent", name: { en: "Full denture", ur: "مکمل ڈینچر" }, unit: { en: "per jaw/set", ur: "فی سیٹ" }, mode: "flat", min: 35000, max: 50000, visible: true },
+    { id: "braces", name: { en: "Braces — one jaw, full treatment", ur: "بریسز — ایک جبڑا، مکمل علاج" }, unit: { en: "per jaw", ur: "فی جبڑا" }, mode: "flat", min: 60000, max: 80000, visible: true }
+  ] };

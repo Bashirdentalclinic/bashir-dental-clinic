@@ -101,7 +101,7 @@
   function dentistsFooter() { var d = visDentists(); return d.length ? "<li><strong>" + esc(t("foot.dentists", "Dentists")) + ":</strong> " + d.map(function (x) { return esc(L(x.name)); }).join(", ") + "</li>" : ""; }
   function renderShell() {
     var page = (location.pathname.split("/").pop() || "index.html");
-    var nav = [["index.html", "nav.home", "Home"], ["services.html", "nav.services", "Services"], ["treatments.html", "nav.treatments", "Treatments"], ["about.html", "nav.about", "About Us"], ["gallery.html", "nav.gallery", "Gallery"], ["contact.html", "nav.contact", "Contact"]];
+    var nav = [["index.html", "nav.home", "Home"], ["services.html", "nav.services", "Services"], ["treatments.html", "nav.treatments", "Treatments"], ["estimate.html", "nav.estimate", "Estimate"], ["about.html", "nav.about", "About Us"], ["gallery.html", "nav.gallery", "Gallery"], ["contact.html", "nav.contact", "Contact"]];
     var h = document.getElementById("siteHeader");
     if (h) {
       h.className = "site-header";
@@ -259,8 +259,18 @@
   function loadSettings() {
     if (location.search.indexOf("preview=1") > -1) { try { return Promise.resolve(JSON.parse(localStorage.getItem("bdc_draft") || "{}")); } catch (e) { return Promise.resolve({}); } }
     if (!window.fetch) return Promise.resolve({});
-    return fetch("settings.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    var stat = fetch("settings.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    var F = window.BDC_FIREBASE || {};
+    if (!(window.BDC_TEST_BACKEND || (F.apiKey && F.projectId))) return stat;
+    // Live content saved by the staff login (Firestore, public read). Light-weight REST call — no Firebase SDK for patients. Falls back to settings.json.
+    var base = window.BDC_TEST_BACKEND ? window.BDC_TEST_BACKEND + "/v1/projects/test/databases/(default)/documents" : "https://firestore.googleapis.com/v1/projects/" + F.projectId + "/databases/(default)/documents";
+    var key = window.BDC_TEST_BACKEND ? "" : "?key=" + encodeURIComponent(F.apiKey);
+    function get(path) { var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ac) ac.abort(); }, 3000); return fetch(base + path + key, { cache: "no-cache", signal: ac && ac.signal }).then(function (r) { clearTimeout(to); return r.ok ? r.json() : null; }).catch(function () { clearTimeout(to); return null; }); }
+    var live = get("/siteContent/main").then(function (d) { try { var j = d && d.fields && d.fields.json && d.fields.json.stringValue; if (j) { localStorage.setItem("bdc_live_cache", j); return JSON.parse(j); } } catch (e) {} try { return JSON.parse(localStorage.getItem("bdc_live_cache") || "null"); } catch (e) { return null; } });
+    var imgs = get("/siteImages?pageSize=60").then(function (d) { var m = {}; ((d && d.documents) || []).forEach(function (x) { var f = x.fields || {}; if (f.path && f.dataUrl) m[f.path.stringValue] = f.dataUrl.stringValue; }); return m; });
+    return Promise.all([stat, live, imgs]).then(function (a) { var o = a[1] || a[0] || {}; window.BDC_FSIMG = a[2] || {}; return o; });
   }
+  function applyFsImages() { var m = window.BDC_FSIMG || {}; if (!Object.keys(m).length) return; document.querySelectorAll("img").forEach(function (im) { var s = im.getAttribute("src"); if (s && m[s] && im.dataset.fs !== "1") { im.src = m[s]; im.dataset.fs = "1"; } }); }
   window.BDC.merge = merge; window.BDC.clone = clone; window.BDC.applyTheme = applyTheme;
 
   // ---- data-render blocks ----
@@ -378,12 +388,12 @@
     document.addEventListener("keydown", function (e) { if (!lb.classList.contains("open")) return; if (e.key === "Escape") close(); if (e.key === "ArrowLeft") show(idx - (lang === "ur" ? -1 : 1)); if (e.key === "ArrowRight") show(idx + (lang === "ur" ? -1 : 1)); });
   }
 
-  function renderAll() { renderShell(); renderBlocks(); applyStatic(); applyImages(); applyMaps(); bindBA(); updateLd(); document.dispatchEvent(new CustomEvent("bdc:render", { detail: { lang: lang } })); }
+  function renderAll() { renderShell(); renderBlocks(); applyStatic(); applyImages(); applyFsImages(); applyMaps(); bindBA(); updateLd(); document.dispatchEvent(new CustomEvent("bdc:render", { detail: { lang: lang } })); }
   function setLang(l) { lang = l; try { localStorage.setItem("bdc_lang", l); } catch (e) {} renderAll(); }
   function boot() {
     C.treatments = clone(window.CLINIC_TREATMENTS || []); C.facilities = clone(window.CLINIC_FACILITIES || []);
     DEFAULTS = clone(C); window.CLINIC_DEFAULTS = DEFAULTS;
-    return loadSettings().then(function (st) { S = st || {}; window.CLINIC_SETTINGS = S; var ov = clone(S); delete ov.texts; delete ov.images; merge(C, ov, ""); applyTheme(C.theme); });
+    return loadSettings().then(function (st) { S = st || {}; window.CLINIC_SETTINGS = S; var ov = clone(S); delete ov.texts; delete ov.images; merge(C, ov, ""); applyTheme(C.theme); if (window.BDC_DESIGN) window.BDC_DESIGN.apply(C); });
   }
   document.addEventListener("click", function (e) {
     var v = e.target.closest("[data-video],[data-vurl]"); if (!v) return;
@@ -392,7 +402,7 @@
     if (window.BDCVideo) return go();
     var sc = document.createElement("script"); sc.src = "video.js"; sc.onload = go; document.body.appendChild(sc);
   });
-  window.addEventListener("message", function (e) { if (e.origin === location.origin && e.data && e.data.type === "bdc-theme" && location.search.indexOf("preview=1") > -1) applyTheme(e.data.theme); });
+  window.addEventListener("message", function (e) { if (e.origin === location.origin && e.data && e.data.type === "bdc-theme" && location.search.indexOf("preview=1") > -1) { applyTheme(e.data.theme); if (e.data.layout) { C.layout = e.data.layout; C.theme = e.data.theme; if (window.BDC_DESIGN) { BDC_DESIGN.apply(C); BDC_DESIGN.sections(C); } } } });
   window.BDC.boot = boot; window.BDC.renderAll = renderAll;
   document.addEventListener("DOMContentLoaded", function () { if (document.body.hasAttribute("data-noboot")) return; boot().then(function () { renderAll(); setupLightbox(); setInterval(function () { document.querySelectorAll("[data-render=badge]").forEach(function (el) { el.innerHTML = openBadgeHtml(); }); }, 60000); }); });
 })();

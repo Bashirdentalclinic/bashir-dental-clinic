@@ -83,7 +83,7 @@
   };
 
   // ---------- tabs ----------
-  var TABS = [["theme", "🎨 Colours / رنگ"], ["contact", "📞 Contact & timings / رابطہ"], ["team", "👩‍⚕️ Team / ٹیم"], ["treat", "🦷 Treatments / علاج"], ["prices", "💰 Prices / ریٹ"], ["videos", "🎬 Videos / ویڈیوز"], ["home", "🏠 Home & reviews / ہوم"], ["images", "🖼 Pictures / تصاویر"], ["texts", "✏️ Texts / عبارتیں"], ["publish", "🚀 Publish & backup / شائع کریں"]];
+  var TABS = [["theme", "🎨 Colours / رنگ"], ["contact", "📞 Contact & timings / رابطہ"], ["team", "👩‍⚕️ Team / ٹیم"], ["treat", "🦷 Treatments / علاج"], ["prices", "💰 Prices / ریٹ"], ["videos", "🎬 Videos / ویڈیوز"], ["home", "🏠 Home & reviews / ہوم"], ["images", "🖼 Pictures / تصاویر"], ["texts", "✏️ Texts / عبارتیں"], ["design", "🖼 Design / ڈیزائن"], ["site", "📣 Notice & extras / نوٹس"], ["est", "🧮 Estimator / تخمینہ"], ["publish", "🚀 Publish & backup / شائع کریں"]];
   function drawTabs() { $("#tabs").innerHTML = TABS.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" class="' + (t[0] === tab ? "on" : "") + '">' + t[1] + "</button>"; }).join(""); }
   $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; render(); window.scrollTo(0, 0); } });
   var RB = false;
@@ -100,7 +100,7 @@
     if (ratio(t.secondary, "#FFFFFF") < 7) msgs.push("Dark colour should be quite dark (it carries white text).");
     var b = $("#contrast"); if (b) b.innerHTML = msgs.length ? '<div class="warn">⚠ ' + msgs.join("<br>⚠ ") + "</div>" : '<div class="ok">✓ Colours are easy to read.</div>';
   }
-  function postTheme() { var f = $("#prevFrame"); if (f && f.contentWindow) f.contentWindow.postMessage({ type: "bdc-theme", theme: effective().theme }, "*"); }
+  function postTheme() { var f = $("#prevFrame"); if (f && f.contentWindow) { var ee = effective(); f.contentWindow.postMessage({ type: "bdc-theme", theme: ee.theme, layout: ee.layout }, "*"); } }
   VIEWS_THEME = function () {
     var t = E.theme;
     return '<div class="card"><h2>Colour theme <span class="ur">· رنگوں کی تھیم</span></h2><p class="hint">Pick a ready-made theme or choose your own colours. The default is the blue + white of the clinic poster. Current: <b id="themeTitle">' + esc(t.preset || "custom") + "</b></p><div class=\"themes\">" +
@@ -350,7 +350,7 @@
   function token() { return sessionStorage.getItem("bdc_gh_token") || LS.get("bdc_gh_token") || ""; }
   function VIEWS_PUBLISH() {
     var c = cfg(), pend = Object.keys(FILES), tk = token();
-    return '<div class="card"><h2>Publish to the website / ویب سائٹ پر شائع کریں</h2>' +
+    return FBCARD() + '<div class="card"><h2>Publish with a GitHub token (alternative) / گٹ ہب ٹوکن سے</h2>' +
       '<p class="hint">Publishing saves your changes into the website’s files on GitHub. The live website updates by itself after about <b>1–2 minutes</b>. Before publishing, press <b>Preview</b> to check how it looks.</p>' +
       '<div class="grid2"><label class="f">GitHub access token <small>(see the Urdu guide: docs/SETTINGS_GUIDE_UR.md)</small><input type="password" id="tk" autocomplete="off" value="' + esc(tk) + '" placeholder="github_pat_…"></label>' +
       '<label class="f">Repository<input type="text" id="repo" value="' + esc(c.repo) + '"></label><label class="f">Branch<input type="text" id="branch" value="' + esc(c.branch) + '"></label></div>' +
@@ -407,13 +407,90 @@
       .catch(function (er) { out("✗ " + friendly(er), "err"); }).then(function () { btn.disabled = false; });
   }
 
+  // ---------- DESIGN (complete looks, layout, section order) ----------
+  var DESIGNS = window.CLINIC_DESIGNS || {}, SECS = window.CLINIC_SECTIONS || {};
+  function curLayout() { return Object.assign({}, DEF.layout, E.layout || {}); }
+  function applyDesign(k) {
+    var d = DESIGNS[k]; if (!d) return; ensureTop("layout.x"); ensureTop("theme.x");
+    var base = curLayout(); S.layout = Object.assign({}, base, d.layout, { design: k, order: base.order, hidden: base.hidden });
+    if (d.theme === "poster") S.theme = Object.assign({ preset: "poster" }, THEMES.poster); else S.theme = Object.assign({ preset: k }, THEMES.poster, d.colors, d.dark ? { dark: true } : {});
+    delete S.theme.label; markDirty(); render();
+  }
+  function VIEWS_DESIGN() {
+    var Y = curLayout(), ord = Y.order.slice(); Object.keys(SECS).forEach(function (k) { if (ord.indexOf(k) < 0) ord.push(k); });
+    var sel = function (id, p, opts, cur) { return '<label class="f">' + id + '<select data-p="layout.' + p + '" data-t="text" data-after="design">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>"; };
+    return '<div class="card"><h2>Website design / ویب سائٹ کا ڈیزائن</h2><p class="hint">Each design changes colours, fonts, corners, cards, header and the top (hero) layout together. Click one — the preview updates. Pressing <b>Reset</b> returns to the clinic’s blue-and-white poster look.</p><div class="themes">' +
+      Object.keys(DESIGNS).map(function (k) { var d = DESIGNS[k], c = d.colors || THEMES.poster; return '<button type="button" class="theme' + ((Y.design || "classic") === k ? " on" : "") + '" data-design="' + k + '"><div class="sw"><i style="background:' + c.primary + '"></i><i style="background:' + c.secondary + '"></i><i style="background:' + c.accent + '"></i><i style="background:' + c.bg + ';border:1px solid #ccc"></i></div><b>' + esc(d.label.en) + '</b><small class="ur">' + esc(d.label.ur) + "</small></button>"; }).join("") + '</div>' +
+      '<div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="designReset">↺ Reset to default design</button><button type="button" class="btn ghost" data-openprev>👁 Live preview</button></div><div id="designContrast"></div></div>' +
+      '<div class="card"><h2>Fine-tune / باریک تبدیلیاں</h2><div class="grid2">' +
+      sel("Top (hero) layout", "hero", [["split", "Split: text + photo"], ["center", "Centered text"], ["image", "Full photo background"]], Y.hero) + sel("Header style", "header", [["light", "Light"], ["dark", "Dark"]], Y.header) + sel("Card style", "cards", [["soft", "Soft shadow"], ["outline", "Outlined"], ["flat", "Flat tint"]], Y.cards) +
+      sel("English font", "fontEn", Object.keys(window.CLINIC_FONTS || {}).map(function (f) { return [f, f]; }), Y.fontEn) + sel("Urdu font", "fontUr", Object.keys(window.CLINIC_FONTS_UR || {}).map(function (f) { return [f, f]; }), Y.fontUr) +
+      '<label class="f">Corner roundness: <b id="radV">' + Y.radius + 'px</b><input type="range" min="0" max="36" step="2" value="' + Y.radius + '" data-p="layout.radius" data-t="num" data-after="design"></label></div></div>' +
+      '<div class="card"><h2>Home page sections: order and visibility / ترتیب</h2><p class="hint">Drag a row (or use ↑ ↓) to change the order. Untick to hide a section.</p><div id="secList">' +
+      ord.map(function (k, i) { return '<div class="item sec" draggable="true" data-sec="' + k + '"><span aria-hidden="true">⠿</span> <label class="chk" style="flex:1"><input type="checkbox" data-secvis="' + k + '"' + (!(Y.hidden || {})[k] ? " checked" : "") + "> " + esc(SECS[k] || k) + '</label><button type="button" class="btn ghost sm" data-secmv="' + k + ':-1" aria-label="Up">↑</button><button type="button" class="btn ghost sm" data-secmv="' + k + ':1" aria-label="Down">↓</button></div>'; }).join("") + "</div></div>";
+  }
+  AFTER.design = function (el) { var r = $("#radV"); if (r) r.textContent = (curLayout().radius) + "px"; ensureTop("layout.x"); postTheme(); };
+  AFTERRENDER.design = function () { postTheme(); var Y = curLayout(), t = effective().theme, m = []; if (ratio(t.primary, "#FFFFFF") < 4.5) m.push("Main colour is light for white text."); if (ratio(t.text, t.bg) < 4.5) m.push("Text/background contrast is low."); var b = $("#designContrast"); if (b) b.innerHTML = m.length ? '<div class="warn">⚠ ' + m.join(" ") + "</div>" : '<div class="ok">✓ Colours are easy to read.</div>';
+    var L2 = $("#secList"); if (!L2) return; var dragK = null; L2.addEventListener("dragstart", function (e) { var r = e.target.closest("[data-sec]"); if (r) { dragK = r.dataset.sec; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", dragK); } catch (x) {} } });
+    L2.addEventListener("dragover", function (e) { e.preventDefault(); }); L2.addEventListener("drop", function (e) { e.preventDefault(); var r = e.target.closest("[data-sec]"); if (r && dragK && r.dataset.sec !== dragK) moveSec(dragK, null, r.dataset.sec); dragK = null; }); };
+  function secOrder() { var Y = curLayout(), ord = Y.order.slice(); Object.keys(SECS).forEach(function (k) { if (ord.indexOf(k) < 0) ord.push(k); }); return ord; }
+  function moveSec(k, d, before) { var ord = secOrder(), i = ord.indexOf(k); ord.splice(i, 1); if (before) ord.splice(ord.indexOf(before), 0, k); else ord.splice(Math.max(0, Math.min(ord.length, i + d)), 0, k); ensureTop("layout.x"); S.layout = Object.assign({}, curLayout(), { order: ord }); markDirty(); render(); }
+  document.addEventListener("click", function (e) {
+    var d = e.target.closest("[data-design]"); if (d) { applyDesign(d.dataset.design); return; }
+    if (e.target.id === "designReset") { delete S.layout; S.theme = Object.assign({ preset: "poster" }, THEMES.poster); delete S.theme.label; markDirty(); render(); toast("Default design restored."); return; }
+    var m = e.target.closest("[data-secmv]"); if (m) { var a = m.dataset.secmv.split(":"); moveSec(a[0], +a[1]); }
+  });
+  document.addEventListener("change", function (e) { var v = e.target.dataset && e.target.dataset.secvis; if (!v) return; ensureTop("layout.x"); var Y = curLayout(), h = Object.assign({}, Y.hidden || {}); if (e.target.checked) delete h[v]; else h[v] = true; S.layout = Object.assign({}, Y, { hidden: h }); markDirty(); postTheme(); });
+
+  // ---------- SITE EXTRAS: notice, emergency, closures, payments, switches, staff-login location ----------
+  function VIEWS_SITE() {
+    var n = E.notice, em = E.emergency, pay = E.payments, f = E.features, sl = E.staffLogin, cl = E.closures || [];
+    return '<div class="card"><h2>Notice bar / نوٹس بار</h2><p class="hint">A thin bar at the very top of every page — for holidays, timing changes, announcements.</p>' + CHK("Show the notice bar", "notice.on") + '<div class="grid2">' + BI("Message", "notice.text") + F("Link (optional)", "notice.link", { kind: "url" }) + '<label class="f">Style<select data-p="notice.tone" data-t="text"><option value="info"' + (n.tone === "info" ? " selected" : "") + '>Information (blue)</option><option value="warn"' + (n.tone === "warn" ? " selected" : "") + ">Warning (amber)</option></select></label></div></div>" +
+      '<div class="card"><h2>Holidays and leave / چھٹیاں</h2><p class="hint">Closed days (Eid, leave, travel). The notice shows automatically from 7 days before until the last day. Dates are Pakistan time.</p>' + cl.map(function (c, i) { var b = "closures." + i + "."; return '<div class="item"><div class="grid2">' + F("First closed day", b + "from", { kind: "date" }) + F("Last closed day", b + "to", { kind: "date" }) + BI("Message", b + "note") + '</div><button type="button" class="btn danger sm" data-cl="del:' + i + '">Remove</button></div>'; }).join("") + '<button type="button" class="btn ghost" data-cl="add">+ Add a closure</button></div>' +
+      '<div class="card"><h2>Emergency strip / ایمرجنسی</h2>' + CHK("Show the red “dental emergency — call now” strip", "emergency.banner") + '<div class="grid2">' + BI("Text", "emergency.text") + "</div></div>" +
+      '<div class="card"><h2>Payments / ادائیگی</h2><p class="hint">Only list what the clinic really accepts (cash, JazzCash, Easypaisa, card …). Hidden until you switch it on.</p>' + CHK("Show payment information in the footer", "payments.show") + '<div class="grid2">' + BI("Text", "payments.text", { area: true }) + "</div></div>" +
+      '<div class="card"><h2>Extras on/off / اضافی سہولتیں</h2><div class="showrow" style="flex-direction:column">' + [["quickActions", "Floating quick actions"], ["backToTop", "Back-to-top button"], ["a11yToolbar", "Text-size / accessibility button"], ["share", "Share buttons (footer)"], ["counters", "Animated numbers"], ["finder", "“What is bothering you?” finder (home page)"]].map(function (x) { return CHK(x[1], "features." + x[0]); }).join("") + "</div></div>" +
+      '<div class="card"><h2>Staff-login location check / لاگ اِن لوکیشن</h2><p class="hint">When ON, signing in from the clinic (within the radius) is direct; from elsewhere an extra e-mail-link step is required first. <b>Honest note:</b> a browser location can be faked, so this is only an extra layer — the real protection is the Firebase account check.</p>' + CHK("Use the location check", "staffLogin.geofence") + '<div class="grid2">' + F("Radius (metres)", "staffLogin.radiusM", { type: "num" }) + F("Latitude", "staffLogin.lat", { type: "num" }) + F("Longitude", "staffLogin.lng", { type: "num" }) + F("Ignore GPS worse than (metres)", "staffLogin.maxAccuracyM", { type: "num" }) + "</div></div>";
+  }
+  document.addEventListener("click", function (e) { var c = e.target.closest("[data-cl]"); if (!c) return; ensureTop("closures.0"); if (!Array.isArray(S.closures)) S.closures = []; var m = c.dataset.cl.split(":"); if (m[0] === "del") S.closures.splice(+m[1], 1); else S.closures.push({ from: "", to: "", note: { en: "", ur: "" } }); markDirty(); render(); });
+
+  // ---------- ESTIMATOR catalogue ----------
+  function VIEWS_EST() {
+    var Es = E.estimator;
+    return '<div class="card"><h2>Estimate tool / تخمینہ ٹول</h2><p class="hint">The patient-facing “Build your own estimate” page. Prices are <b>reference ranges</b>. “Open price” means “from” (the final cost can be higher).</p>' + CHK("Show the estimate tool", "estimator.on") + '<div class="grid2">' + BI("Disclaimer shown on the page and PDF", "estimator.disclaimer", { area: true }) + "</div></div>" +
+      '<div class="card"><h2>Treatments in the estimator</h2>' + Es.items.map(function (it, i) { var b = "estimator.items." + i + "."; return '<div class="item"><div class="grid2">' + BI("Name", b + "name") + BI("Unit", b + "unit") + F("Lowest price (Rs)", b + "min", { type: "num" }) + F("Highest price (Rs)", b + "max", { type: "num" }) + '<label class="f">How it is counted<select data-p="' + b + 'mode" data-t="text"><option value="tooth"' + (it.mode === "tooth" ? " selected" : "") + '>Per tooth (tooth chart)</option><option value="flat"' + (it.mode === "flat" ? " selected" : "") + ">Quantity (stepper)</option></select></label></div>" + CHK("Open price (“or more”)", b + "open") + CHK("Visible to patients", b + "visible") + '<button type="button" class="btn danger sm" data-es="del:' + i + '">Remove</button></div>'; }).join("") + '<button type="button" class="btn ghost" data-es="add">+ Add a treatment</button></div>';
+  }
+  document.addEventListener("click", function (e) { var c = e.target.closest("[data-es]"); if (!c) return; ensureTop("estimator.x"); var m = c.dataset.es.split(":"); if (m[0] === "del") S.estimator.items.splice(+m[1], 1); else S.estimator.items.push({ id: "x" + Date.now().toString(36), name: { en: "New treatment", ur: "نیا علاج" }, unit: { en: "each", ur: "فی عدد" }, mode: "flat", min: 0, max: 0, visible: true }); markDirty(); render(); });
+
+  // ---------- STAFF LOGIN (Firebase): gate, logout, idle timeout, save to website ----------
+  var FBD = null, FBUSER = null, IDLE_MS = window.BDC_IDLE_MS || 30 * 60 * 1000, idleT;
+  function FB_ON() { return window.BDC_FB && BDC_FB.configured(); }
+  function resetIdle() { clearTimeout(idleT); if (!FBUSER) return; idleT = setTimeout(function () { FBD.signOut().then(function () { location.replace("login.html?next=admin.html&timeout=1"); }); }, IDLE_MS); }
+  ["click", "keydown", "mousemove", "touchstart"].forEach(function (ev) { document.addEventListener(ev, function () { if (FBUSER) resetIdle(); }, { passive: true }); });
+  function gate() {
+    if (!FB_ON()) { var b = document.createElement("div"); b.className = "warn"; b.style.margin = "8px 16px"; b.innerHTML = "ℹ Staff login (Firebase) is not set up yet — saving works with the GitHub token (Publish tab). To enable staff login see <code>docs/SETUP_FIREBASE_UR.md</code>."; document.body.insertBefore(b, document.querySelector(".layout")); return Promise.resolve(true); }
+    document.body.classList.add("gated"); var wall = document.createElement("div"); wall.id = "authWall"; wall.style.cssText = "position:fixed;inset:0;background:#0B2A4A;color:#fff;display:grid;place-items:center;z-index:3000;font-family:system-ui"; wall.textContent = "Checking sign-in…"; document.body.appendChild(wall);
+    return BDC_FB.init().then(function (d) { FBD = d; return new Promise(function (ok) { var done = false; d.onAuth(function (u) { if (done && u) return; if (!done) { done = true; if (!u || !BDC_FB.allowed(u)) { location.replace("login.html?next=admin.html"); return; } FBUSER = u; wall.remove(); var a = $(".ah-actions"); a.insertAdjacentHTML("afterbegin", '<span class="who" id="who">' + esc(u.email) + '</span><button class="btn ghost" id="btnLogout">Sign out</button>'); resetIdle(); ok(true); } else if (!u) { location.replace("login.html?next=admin.html"); } }); }); }).catch(function (e) { wall.textContent = "Could not start sign-in: " + (e && e.message) + ". " ; var a = document.createElement("a"); a.href = "login.html"; a.style.color = "#fff"; a.textContent = "Go to the login page"; wall.appendChild(a); return new Promise(function () {}); });
+  }
+  document.addEventListener("click", function (e) { if (e.target.id === "btnLogout") FBD.signOut().then(function () { location.replace("login.html"); }); if (e.target.id === "doFb") fbSave(); });
+  function fbSave() {
+    var o = $("#fbOut"); o.innerHTML = ""; var log = function (m, c) { o.innerHTML += '<div class="' + (c || "log") + '">' + esc(m) + "</div>"; };
+    if (!FBUSER) { log("Sign in first (staff login).", "err"); return; } var probs = validate(S); if (probs.length) { log(probs.join(" "), "err"); return; }
+    var btn = $("#doFb"), used = JSON.stringify(cleanSettings()); btn.disabled = true; var paths = Object.keys(FILES).filter(function (p) { return used.indexOf('"' + p + '"') >= 0; }), chain = Promise.resolve();
+    paths.forEach(function (p) { chain = chain.then(function () { var du = FILES[p].dataUrl; if (!du || du.length > 700000) { log("✗ " + p + " is too large for the free store (limit ≈ 500 KB). Make the picture smaller.", "err"); throw new Error("big"); } log("Saving picture " + p + "…"); return FBD.saveImage(p, du); }); });
+    chain.then(function () { log("Saving settings…"); return FBD.saveContent(cleanSettings(), FBUSER.email); }).then(function () { log("✓ Saved. Visitors see the change as soon as they reload the page (no waiting).", "ok"); paths.forEach(function (p) { delete FILES[p]; }); dirty = false; $("#dirty").hidden = true; LS.del("bdc_draft_admin"); })
+      .catch(function (er) { if (er.message !== "big") log("✗ " + (/permission/i.test(er.message || "") ? "Firebase refused the save (not signed in as the clinic account, or the rules are not published)." : er.message), "err"); }).then(function () { btn.disabled = false; });
+  }
+  function FBCARD() { return '<div class="card"><h2>Save with staff login (recommended) / سٹاف لاگ اِن سے محفوظ کریں</h2>' + (FB_ON() ? '<p class="hint">Saves straight to the website through your signed-in clinic account — no GitHub token needed and visitors see it immediately. Signed in as <b>' + esc(FBUSER ? FBUSER.email : "—") + '</b>.</p><div class="row"><button type="button" class="btn primary" id="doFb">💾 Save to website now</button></div><div id="fbOut"></div>' : '<p class="hint">Not set up yet. Follow <code>docs/SETUP_FIREBASE_UR.md</code> (free, about 15 minutes). Until then use the GitHub-token method below.</p>') + "</div>"; }
+
   // ---------- boot ----------
   VIEWS = null;
-  var VIEWS = { theme: function () { return VIEWS_THEME(); }, contact: VIEWS_CONTACT, team: VIEWS_TEAM, treat: VIEWS_TREAT, prices: VIEWS_PRICES, videos: VIEWS_VIDEOS, home: VIEWS_HOME, images: VIEWS_IMAGES, texts: VIEWS_TEXTS, publish: VIEWS_PUBLISH };
+  var VIEWS = { theme: function () { return VIEWS_THEME(); }, contact: VIEWS_CONTACT, team: VIEWS_TEAM, treat: VIEWS_TREAT, prices: VIEWS_PRICES, videos: VIEWS_VIDEOS, home: VIEWS_HOME, images: VIEWS_IMAGES, texts: VIEWS_TEXTS, design: function () { return VIEWS_DESIGN(); }, site: function () { return VIEWS_SITE(); }, est: function () { return VIEWS_EST(); }, publish: VIEWS_PUBLISH };
   var VIEWS_THEME;
-  function loadLive() { return fetch("settings.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (o) { S = isObj(o) ? o : {}; }); }
+  function loadLive() { if (FBD && FBUSER) return FBD.getContent().then(function (o) { if (o) { S = isObj(o) ? o : {}; return; } return loadStatic(); }).catch(loadStatic); return loadStatic(); }
+  function loadStatic() { return fetch("settings.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (o) { S = isObj(o) ? o : {}; }); }
   window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
-  loadLive().then(function () {
+  gate().then(function () { return loadLive(); }).then(function () {
     var d = LS.get("bdc_draft_admin");
     if (d) { try { var o = JSON.parse(d); if (JSON.stringify(o) !== JSON.stringify(S)) { S = o; dirty = true; $("#dirty").hidden = false; setTimeout(function () { toast("Your earlier unsaved changes were restored."); }, 300); } } catch (x) {} }
     try { var fs = JSON.parse(LS.get("bdc_files_admin") || "{}"); Object.keys(fs).forEach(function (p) { addFile(p, fs[p]); }); } catch (x) {}
