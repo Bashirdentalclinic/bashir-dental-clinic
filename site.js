@@ -5,7 +5,7 @@
    ========================================================================== */
 (function () {
   "use strict";
-  var C = window.CLINIC, UR = window.I18N_UR || {};
+  var C = window.CLINIC, UR = window.I18N_UR || {}, S = {}, DEFAULTS = null;
   var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   var lang = "en";
   try { lang = localStorage.getItem("bdc_lang") === "ur" ? "ur" : "en"; } catch (e) {}
@@ -41,7 +41,7 @@
   window.BDC_ICON = icon;
 
   // ---- i18n helpers ----
-  function t(key, en) { return lang === "ur" && UR[key] ? UR[key] : en; }
+  function t(key, en) { var o = S.texts && S.texts[key]; if (lang === "ur") return (o && o.ur) || UR[key] || en; return (o && o.en) || en; }
   function L(o) { return o && typeof o === "object" && !Array.isArray(o) && ("en" in o) ? (lang === "ur" && o.ur ? o.ur : o.en) : o; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   window.BDC = { t: t, L: L, lang: function () { return lang; }, days: DAYS };
@@ -51,13 +51,13 @@
     document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       if (el.dataset.en === undefined) el.dataset.en = el.innerHTML;
-      el.innerHTML = lang === "ur" && UR[el.dataset.i18n] ? UR[el.dataset.i18n] : el.dataset.en;
+      el.innerHTML = lang === "ur" ? (t(el.dataset.i18n, "") || el.dataset.en) : t(el.dataset.i18n, el.dataset.en);
     });
     [["data-i18n-ph", "placeholder"], ["data-i18n-aria", "aria-label"], ["data-i18n-alt", "alt"], ["data-i18n-title", "title"]].forEach(function (p) {
       document.querySelectorAll("[" + p[0] + "]").forEach(function (el) {
         var k = el.getAttribute(p[0]), a = p[1];
         if (el.dataset["en_" + a] === undefined) el.dataset["en_" + a] = el.getAttribute(a) || "";
-        el.setAttribute(a, lang === "ur" && UR[k] ? UR[k] : el.dataset["en_" + a]);
+        el.setAttribute(a, lang === "ur" ? (t(k, "") || el.dataset["en_" + a]) : t(k, el.dataset["en_" + a]));
       });
     });
     var tt = document.querySelector("title");
@@ -96,9 +96,12 @@
 
   // ---- shell: header + footer + mobile bar ----
   function phoneLinks() { return C.phones.map(function (p) { return '<a href="tel:' + p.tel + '" dir="ltr">' + p.label + "</a>"; }).join(" · "); }
+  function visDentists() { return ((C.team && C.team.dentists) || []).filter(function (d) { return !d.archived; }); }
+  function visStaff() { return ((C.team && C.team.staff) || []).filter(function (d) { return !d.archived && d.show !== false; }); }
+  function dentistsFooter() { var d = visDentists(); return d.length ? "<li><strong>" + esc(t("foot.dentists", "Dentists")) + ":</strong> " + d.map(function (x) { return esc(L(x.name)); }).join(", ") + "</li>" : ""; }
   function renderShell() {
     var page = (location.pathname.split("/").pop() || "index.html");
-    var nav = [["index.html", "nav.home", "Home"], ["services.html", "nav.services", "Services"], ["about.html", "nav.about", "About Us"], ["gallery.html", "nav.gallery", "Gallery"], ["contact.html", "nav.contact", "Contact"]];
+    var nav = [["index.html", "nav.home", "Home"], ["services.html", "nav.services", "Services"], ["treatments.html", "nav.treatments", "Treatments"], ["about.html", "nav.about", "About Us"], ["gallery.html", "nav.gallery", "Gallery"], ["contact.html", "nav.contact", "Contact"]];
     var h = document.getElementById("siteHeader");
     if (h) {
       h.className = "site-header";
@@ -126,7 +129,7 @@
         "<div><h4>" + esc(t("foot.contact", "Contact")) + "</h4><ul>" +
         C.phones.map(function (p, i) { return '<li><a href="tel:' + p.tel + '" dir="ltr">' + p.label + (i === 0 ? " (WhatsApp)" : "") + "</a></li>"; }).join("") +
         '<li><a href="mailto:' + C.email + '">' + C.email + "</a></li><li>" + esc(L(C.address)) + "</li>" +
-        "<li>" + esc(t("foot.hours", "Mon–Thu & Sat: 9 AM–2 PM, 3:30–7 PM · Sun: 9 AM–1 PM, 3:30–7 PM · Fri: closed")) + "</li></ul></div></div>" +
+        dentistsFooter() + "<li>" + esc(t("foot.hours", "Mon–Thu & Sat: 9 AM–2 PM, 3:30–7 PM · Sun: 9 AM–1 PM, 3:30–7 PM · Fri: closed")) + "</li></ul></div></div>" +
         '<div class="footer-bottom"><span>&copy; ' + new Date().getFullYear() + " " + esc(L(C.name)) + ". " + esc(t("foot.rights", "All rights reserved.")) + "</span><span>" + esc(t("foot.stock", "Some photos are generic stock images used for illustration.")) + "</span></div></div>";
     }
     var old = document.querySelectorAll(".mobile-bar,.fab"); old.forEach(function (e) { e.remove(); });
@@ -137,13 +140,124 @@
       '<a class="mb-book" href="contact.html#booking">' + icon("cal", "") + esc(t("mb.book", "Book")) + "</a></div>");
   }
 
+
+  // ---- treatments / team helpers ----
+  var PHOTOS = { checkup: "xray-review", braces: "aligner", extraction: "treatment" };
+  function visTreatments() { return (C.treatments || []).filter(function (x) { return x.show !== false; }); }
+  function priceTag(x) { var p = x.price; if (!p) return '<span class="tag">' + esc(t("ask", "Price confirmed at clinic")) + "</span>"; return '<span class="tag">' + esc(t("from", "from Rs") + " " + p.from + (p.to ? " – " + p.to : "")) + "</span>"; }
+  function posterBtn(x, small) {
+    return '<button type="button" class="vposter" data-video="' + x.id + '" aria-label="' + esc(t("vid.watch", "Watch how it is done") + ": " + L(x.title)) + '"><img src="images/video-posters/' + x.anim + '.webp" width="640" height="360" loading="lazy" alt="' + esc(L(x.title)) + '"><span class="play"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' + esc(small ? L(x.title) : t("vid.watch", "Watch how it is done")) + "</span></span></button>";
+  }
+  function listHtml(arr, cls) { return '<ul class="' + (cls || "checks") + '">' + (arr || []).map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>"; }
+  function sliderHtml(kind) {
+    var cols = ["#E8D79F", "#fff"];
+    function rowSvg(after) {
+      var g = '<rect width="400" height="150" fill="#E6F2FA"/><path d="M0 100Q200 82 400 100V150H0Z" fill="#EE9DA3"/>', i, x;
+      for (i = 0; i < 6; i++) {
+        x = 22 + i * 58;
+        if (kind === "braces") { var off = after ? [0, 0, 0, 0, 0, 0] : [0, 10, -6, 8, -8, 6], rot = after ? [0, 0, 0, 0, 0, 0] : [0, 7, -9, 6, -7, 5]; g += '<g transform="translate(' + (after ? 0 : (i % 2 ? 3 : -3)) + " " + off[i] * .6 + ") rotate(" + rot[i] + " " + (x + 25) + ' 60)"><rect x="' + x + '" y="30" width="50" height="70" rx="22" fill="#fff" stroke="#0470B5" stroke-width="2"/></g>'; }
+        else g += '<rect x="' + x + '" y="30" width="50" height="70" rx="22" fill="' + (after ? cols[1] : cols[0]) + '" stroke="#0470B5" stroke-width="2"/>';
+      }
+      return '<svg viewBox="0 0 400 150" aria-hidden="true">' + g + "</svg>";
+    }
+    return '<div class="ba" data-ba><div class="before">' + rowSvg(false) + '</div><div class="after">' + rowSvg(true) + '</div><span class="tagb l">' + esc(t("ba.before", "Before")) + '</span><span class="tagb r">' + esc(t("ba.after", "After")) + '</span><input type="range" min="0" max="100" value="50" aria-label="' + esc(t("ba.slide", "Compare before and after")) + '"></div><p class="sample-note">' + esc(t("ba.sample", "Sample illustration — not a real patient. Results vary.")) + "</p>";
+  }
+  function txSection(x) {
+    var p = x.price, price = "";
+    if (p) price = '<div class="fact price"><small>' + esc(t("ref.price", "Reference price")) + "</small><b>" + esc(t("from", "from Rs") + " " + p.from + (p.to ? " – " + p.to : "")) + "</b>" + (p.note ? '<div style="font-size:.84rem;color:var(--muted);margin-top:4px">' + esc(L(p.note)) + "</div>" : "") + '<div style="font-size:.78rem;color:var(--muted);margin-top:4px">' + esc(t("ref.note", "Prices are for reference and can vary. The final cost is confirmed after a check-up.")) + "</div></div>";
+    else price = '<div class="fact price"><small>' + esc(t("ref.price", "Reference price")) + "</small><b>" + esc(L(x.priceNote) || t("ask", "Price confirmed at clinic")) + "</b></div>";
+    var photo = x.photo || (PHOTOS[x.id] ? "images/" + PHOTOS[x.id] + ".webp" : "");
+    var faq = (x.faqs || []).map(function (f) { return "<details><summary>" + esc(L(f.q)) + "</summary><p>" + esc(L(f.a)) + "</p></details>"; }).join("");
+    var cmp = C.show.comparison !== false && x.compare ? '<h4>' + esc(t("compare", "Compare the options")) + '</h4><div class="cmp">' + x.compare.map(function (c) { return '<div class="card"><h5>' + esc(L(c.title)) + "</h5><p>" + esc(L(c.text)) + "</p>" + (c.price ? "<b>" + esc(c.price) + "</b>" : "") + "</div>"; }).join("") + "</div>" : "";
+    return '<section class="tx" id="' + x.id + '"><div class="wrap"><div class="tx-head"><div class="icon-box">' + icon(x.icon, "") + "</div><h2>" + esc(L(x.title)) + "</h2></div>" +
+      '<div class="tx-grid"><div><p class="lead">' + esc(L(x.summary)) + '</p><h4>' + esc(t("when", "When is it needed?")) + "</h4>" + listHtml(L(x.when)) +
+      '<div class="facts"><div class="fact"><small>' + esc(t("visits", "Visits")) + "</small><b>" + esc(L(x.visits)) + "</b></div>" + price + "</div>" +
+      '<h4>' + esc(t("aftercare", "Aftercare")) + "</h4>" + listHtml(L(x.aftercare)) + (faq ? '<h4>' + esc(t("faq", "Common questions")) + '</h4><div class="faq" style="margin:0;max-width:none">' + faq + "</div>" : "") + cmp +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><a class="btn btn-primary" href="contact.html?treatment=' + x.id + '#booking">' + icon("cal", "") + esc(t("booktx", "Book this treatment")) + '</a><button type="button" class="btn btn-outline" data-video="' + x.id + '">▶ ' + esc(t("vid.watch", "Watch how it is done")) + "</button></div></div>" +
+      '<div><h4 style="margin-top:0">' + esc(t("howdone", "How it is done — step by step")) + "</h4>" + listHtml(L(x.steps), "timeline") + posterBtn(x) + '<p class="vlabel">' + esc(t("vid.label", "Illustrative animation — not a real patient.")) + "</p>" +
+      (photo ? '<div class="photo" style="margin-top:16px"><img src="' + photo + '" loading="lazy" width="900" height="600" alt="' + esc(L(x.title)) + " — " + esc(t("illus", "illustrative photo")) + '"></div><p class="vlabel">' + esc(t("illus.cap", "Generic stock photo, not our patient.")) + "</p>" : "") +
+      (x.slider ? '<h4>' + esc(t("ba.title", "Before / after (sample)")) + "</h4>" + sliderHtml(x.slider) : "") + "</div></div></div></section>";
+  }
+  function initials(n) { return (n || "?").replace(/^dr\.?\s*/i, "").split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase(); }
+  function pcard(d, isDentist, full) {
+    var sh = d.show || {}, show = function (k) { return sh[k] === true; }, name = L(d.name) || (d.name && d.name.en) || "";
+    var avatar = '<div class="avatar" aria-hidden="true">' + (d.photo ? '<img src="' + esc(d.photo) + '" alt="" loading="lazy">' : esc(initials(name))) + "</div>";
+    var role = L(d.designation) ? '<div class="role">' + esc(L(d.designation)) + "</div>" : "";
+    var meta = [];
+    if (isDentist) {
+      if (show("qualifications") && L(d.qualifications)) meta.push(esc(L(d.qualifications)));
+      if (show("experience") && d.experience) meta.push(esc(d.experience + " " + t("yrs", "years experience")));
+    }
+    var det = "";
+    if (isDentist) {
+      var li = [];
+      if (show("pmdc") && d.pmdc) li.push("PMDC: " + esc(d.pmdc));
+      if (show("specialities") && L(d.specialities)) li.push(esc(t("spec", "Speciality") + ": " + L(d.specialities)));
+      if (show("past") && L(d.past) && L(d.past).length) L(d.past).forEach(function (x) { li.push(esc(x)); });
+      if (show("languages") && d.languages) li.push(esc(t("langs", "Languages") + ": " + d.languages));
+      if (show("timings") && L(d.timings)) li.push(esc(t("tim", "Timings") + ": " + L(d.timings)));
+      if (show("phone") && d.phone) li.push('<a href="tel:' + esc(d.phone) + '" dir="ltr">' + esc(d.phone) + "</a>");
+      if (show("note") && L(d.note)) li.push(esc(L(d.note)));
+      var bio = show("bio") && L(d.bio) ? '<p class="bio">' + esc(L(d.bio)) + "</p>" : "";
+      if (li.length || bio) det = (full ? '<div style="text-align:start">' : '<details><summary>' + esc(t("profile", "View profile")) + '</summary>') + bio + (li.length ? '<ul class="checks">' + li.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : "") + (full ? "</div>" : "</details>");
+    } else if (L(d.bio)) det = '<p class="bio">' + esc(L(d.bio)) + "</p>";
+    return '<article class="pcard' + (isDentist ? "" : " small") + '">' + avatar + "<h3>" + esc(name) + "</h3>" + role + (meta.length ? '<div class="meta">' + meta.join(" · ") + "</div>" : "") + det + "</article>";
+  }
+  function updateLd() {
+    var old = document.getElementById("ldDentist"); if (!old) return;
+    var days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], spec = [];
+    days.forEach(function (d) { (C.hours[d] || []).forEach(function (r) { var p = r.split("-"); spec.push({ "@type": "OpeningHoursSpecification", dayOfWeek: d, opens: p[0], closes: p[1] }); }); });
+    var base = location.href.split("#")[0].split("?")[0].replace(/[^\/]*$/, "");
+    var ld = { "@context": "https://schema.org", "@type": "Dentist", name: C.name.en, url: base, logo: base + "assets/logo.png", image: base + "assets/poster.webp", telephone: C.phones[0].tel, email: C.email, priceRange: "Rs 1,000 - Rs 80,000",
+      address: { "@type": "PostalAddress", streetAddress: "Main Highway Road, near Ibrar Petroleum", addressLocality: "Faqirwali", addressRegion: "Punjab", addressCountry: "PK" }, hasMap: C.mapsLink, openingHoursSpecification: spec,
+      employee: visDentists().map(function (d) { return { "@type": "Person", name: d.name.en, jobTitle: (d.designation && d.designation.en) || "Dentist" }; }), sameAs: C.social.map(function (x) { return x.url; }) };
+    old.textContent = JSON.stringify(ld);
+  }
+  function applyImages() { var im = S.images || {}; document.querySelectorAll("[data-img]").forEach(function (el) { var u = im[el.dataset.img]; if (u) el.src = u; }); }
+  function bindBA() { document.querySelectorAll("[data-ba]").forEach(function (b) { var r = b.querySelector("input"), a = b.querySelector(".after"), rtl = document.documentElement.dir === "rtl"; function set() { var v = +r.value; a.style.clipPath = rtl ? "inset(0 " + v + "% 0 0)" : "inset(0 0 0 " + v + "%)"; } r.oninput = set; set(); }); }
+
+  // ---- settings (settings.json): merged over the defaults; theme ----
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function isObj(x) { return x && typeof x === "object" && !Array.isArray(x); }
+  function merge(dst, src, path) {
+    Object.keys(src || {}).forEach(function (k) {
+      var p = path ? path + "." + k : k, v = src[k];
+      if (isObj(v) && isObj(dst[k])) merge(dst[k], v, p);
+      else if (Array.isArray(v) && Array.isArray(dst[k]) && (p === "treatments" || p === "facilities")) dst[k] = mergeById(dst[k], v);
+      else dst[k] = v;
+    });
+  }
+  function mergeById(def, over) {
+    var out = [], seen = {};
+    over.forEach(function (o, i) { var d = o.id ? def.filter(function (x) { return x.id === o.id; })[0] : def[i]; var r = d ? clone(d) : {}; merge(r, o, "_"); out.push(r); if (o.id) seen[o.id] = 1; });
+    def.forEach(function (d) { if (d.id && !seen[d.id]) out.push(d); });
+    return out;
+  }
+  function hex(c) { c = String(c || "").replace("#", ""); if (c.length === 3) c = c.replace(/(.)/g, "$1$1"); var n = parseInt(c, 16); return isNaN(n) ? [0, 0, 0] : [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function toHex(a) { return "#" + a.map(function (v) { return ("0" + Math.round(v).toString(16)).slice(-2); }).join(""); }
+  function mix(a, b, t) { var x = hex(a), y = hex(b); return toHex([x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t]); }
+  function lum(c) { var x = hex(c).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * x[0] + .7152 * x[1] + .0722 * x[2]; }
+  function applyTheme(th) {
+    if (!th) return; var r = document.documentElement.style, p = th.primary || "#0470B5", sc = th.secondary || "#0B2A4A", ac = th.accent || "#F5A31A", bg = th.bg || "#FFFFFF", tx = th.text || "#12263A";
+    var set = { "--primary": p, "--primary-dark": mix(p, "#000000", .3), "--navy": sc, "--navy-2": mix(sc, p, .45), "--accent": ac, "--sun": ac, "--accent-dark": mix(ac, "#000000", .15), "--on-accent": lum(ac) > .35 ? "#10294A" : "#FFFFFF",
+      "--mint": mix(p, "#FFFFFF", .9), "--mint-2": mix(p, "#FFFFFF", .8), "--lilac": mix(p, "#FFFFFF", .93), "--cream": mix(p, "#FFFFFF", .95), "--paper": mix(p, "#FFFFFF", .96), "--line": mix(p, "#FFFFFF", .84), "--bg": bg, "--ink": tx, "--muted": mix(tx, "#FFFFFF", .3) };
+    Object.keys(set).forEach(function (k) { r.setProperty(k, set[k]); });
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = p;
+  }
+  function loadSettings() {
+    if (location.search.indexOf("preview=1") > -1) { try { return Promise.resolve(JSON.parse(localStorage.getItem("bdc_draft") || "{}")); } catch (e) { return Promise.resolve({}); } }
+    if (!window.fetch) return Promise.resolve({});
+    return fetch("settings.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+  }
+  window.BDC.merge = merge; window.BDC.clone = clone; window.BDC.applyTheme = applyTheme;
+
   // ---- data-render blocks ----
   function priceRow(r) {
     var note = lang === "ur" ? r[4] : r[3];
     return '<div class="price-row"><span>' + esc(lang === "ur" ? r[1] : r[0]) + (r[5] ? ' <span class="tbc">' + esc(t("tbc", "price to be confirmed")) + "</span>" : "") + (note ? "<small>" + esc(note) + "</small>" : "") + "</span><b>" + esc(r[2]) + "</b></div>";
   }
   var RENDER = {
-    highlights: function () { return C.highlights.map(function (h) { return '<div class="stat"><b dir="ltr">' + esc(h.v) + "</b><span>" + esc(L(h)) + "</span></div>"; }).join(""); },
+    highlights: function (el) { if (C.show.highlights === false || !C.highlights.length) { var sec = el.closest("section"); if (sec) sec.hidden = true; return ""; } return C.highlights.map(function (h) { return '<div class="stat"><b dir="ltr">' + esc(h.v) + "</b><span>" + esc(L(h)) + "</span></div>"; }).join(""); },
     cards: function (el) {
       var link = el.dataset.link !== "no";
       return C.categories.map(function (c, i) {
@@ -172,14 +286,43 @@
     },
     badge: function () { return openBadgeHtml(); },
     reviews: function (el) {
-      if (!C.reviews || !C.reviews.length) { var s = el.closest("section"); if (s) s.hidden = true; return ""; }
+      var sec = el.closest("section");
+      if (C.show.reviews !== true || !C.reviews || !C.reviews.length) { if (sec) sec.hidden = true; return ""; }
+      if (sec) sec.hidden = false;
       return C.reviews.map(function (r) { return '<div class="card review-card"><div class="stars" aria-label="5 / 5">★★★★★</div><p>“' + esc(L(r.text)) + "”</p><div class=\"who\">— " + esc(r.name) + "</div></div>"; }).join("");
     },
-    doctor: function () {
-      var d = C.doctor, full = document.body.dataset.page === "about";
-      return '<div class="avatar" aria-hidden="true">WB</div><div><h3>' + esc(L(d.name)) + '</h3><p class="role">' + esc(L(d.title)) + " · " + esc(L(d.experience)) + '</p><ul class="checks">' + L(d.past).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
-        (d.pmdc && full ? "<li>PMDC: " + esc(d.pmdc === "TO BE CONFIRMED" ? t("tbc2", "registration number to be confirmed") : d.pmdc) + "</li>" : "") +
-        "<li>" + esc(L(d.ladyDoctor)) + "</li></ul>" + (full ? "" : '<a class="btn btn-outline" style="margin-top:14px" href="about.html"><span class="arrow">' + esc(t("bio", "Read full bio")) + "</span></a>") + "</div>";
+    dentists: function (el) {
+      var list = visDentists(), full = el.dataset.full === "1";
+      if (C.show.team === false || !list.length) { var sec = el.closest("section"); if (sec) sec.hidden = true; return ""; }
+      return list.map(function (d) { return pcard(d, true, full); }).join("");
+    },
+    staff: function (el) {
+      var list = visStaff(), sec = el.closest("section");
+      if (C.show.team === false || !list.length) { if (sec) sec.hidden = true; return ""; }
+      if (sec) sec.hidden = false;
+      return list.map(function (d) { return pcard(d, false, false); }).join("");
+    },
+    facilities: function (el) {
+      var list = (C.facilities || []).filter(function (f) { return f.show !== false; }), sec = el.closest("section");
+      if (C.show.facilities === false || !list.length) { if (sec) sec.hidden = true; return ""; }
+      return list.map(function (f) { return '<div class="fac"><div class="icon-box">' + icon(f.icon, "") + "</div><h3>" + esc(L(f.title)) + "</h3><p>" + esc(L(f.text)) + "</p></div>"; }).join("");
+    },
+    treatgrid: function (el) {
+      var list = visTreatments(), sec = el.closest("section");
+      if (C.show.treatments === false || !list.length) { if (sec) sec.hidden = true; return ""; }
+      return list.map(function (x, i) { return '<a class="treat-tile hover-lift" href="treatments.html#' + x.id + '"><div class="icon-box">' + icon(x.icon, "") + "</div><h3>" + esc(L(x.title)) + "</h3><p>" + esc(L(x.summary)) + "</p>" + priceTag(x) + "</a>"; }).join("");
+    },
+    treatchips: function () { return '<div class="chips">' + visTreatments().map(function (x) { return '<a href="#' + x.id + '">' + esc(L(x.title)) + "</a>"; }).join("") + "</div>"; },
+    treatments: function () { return visTreatments().map(txSection).join(""); },
+    videostrip: function (el) {
+      var list = visTreatments().slice(0, 4), sec = el.closest("section");
+      if (C.show.videos === false) { if (sec) sec.hidden = true; return ""; }
+      return list.map(function (x) { return posterBtn(x, true); }).join("");
+    },
+    videogallery: function (el) {
+      var g = (C.videos && C.videos.gallery) || [], sec = el.closest("section");
+      el.hidden = C.show.videos === false || !g.length; if (el.hidden) return "";
+      return g.map(function (v, i) { return '<button type="button" data-vurl="' + esc(v.url) + '" data-vtitle="' + esc(L(v.title) || "") + '"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span>' + esc(L(v.title) || v.url) + "</span></button>"; }).join("");
     },
     social: function () { return C.social.map(function (s) { return '<a class="btn btn-outline" href="' + s.url + '" target="_blank" rel="noopener">' + sIcon(s.id).replace("<svg", '<svg style="fill:currentColor"') + s.label + "</a>"; }).join(" "); },
     address: function () { return esc(L(C.address)); },
@@ -211,7 +354,21 @@
     document.addEventListener("keydown", function (e) { if (!lb.classList.contains("open")) return; if (e.key === "Escape") close(); if (e.key === "ArrowLeft") show(idx - (lang === "ur" ? -1 : 1)); if (e.key === "ArrowRight") show(idx + (lang === "ur" ? -1 : 1)); });
   }
 
-  function renderAll() { renderShell(); renderBlocks(); applyStatic(); document.dispatchEvent(new CustomEvent("bdc:render", { detail: { lang: lang } })); }
+  function renderAll() { renderShell(); renderBlocks(); applyStatic(); applyImages(); bindBA(); updateLd(); document.dispatchEvent(new CustomEvent("bdc:render", { detail: { lang: lang } })); }
   function setLang(l) { lang = l; try { localStorage.setItem("bdc_lang", l); } catch (e) {} renderAll(); }
-  document.addEventListener("DOMContentLoaded", function () { renderAll(); setupLightbox(); setInterval(function () { document.querySelectorAll("[data-render=badge]").forEach(function (el) { el.innerHTML = openBadgeHtml(); }); }, 60000); });
+  function boot() {
+    C.treatments = clone(window.CLINIC_TREATMENTS || []); C.facilities = clone(window.CLINIC_FACILITIES || []);
+    DEFAULTS = clone(C); window.CLINIC_DEFAULTS = DEFAULTS;
+    return loadSettings().then(function (st) { S = st || {}; window.CLINIC_SETTINGS = S; var ov = clone(S); delete ov.texts; delete ov.images; merge(C, ov, ""); applyTheme(C.theme); });
+  }
+  document.addEventListener("click", function (e) {
+    var v = e.target.closest("[data-video],[data-vurl]"); if (!v) return;
+    e.preventDefault();
+    function go() { if (v.dataset.video) BDCVideo.open(v.dataset.video); else BDCVideo.openUrl(v.dataset.vurl, v.dataset.vtitle); }
+    if (window.BDCVideo) return go();
+    var sc = document.createElement("script"); sc.src = "video.js"; sc.onload = go; document.body.appendChild(sc);
+  });
+  window.addEventListener("message", function (e) { if (e.origin === location.origin && e.data && e.data.type === "bdc-theme" && location.search.indexOf("preview=1") > -1) applyTheme(e.data.theme); });
+  window.BDC.boot = boot; window.BDC.renderAll = renderAll;
+  document.addEventListener("DOMContentLoaded", function () { if (document.body.hasAttribute("data-noboot")) return; boot().then(function () { renderAll(); setupLightbox(); setInterval(function () { document.querySelectorAll("[data-render=badge]").forEach(function (el) { el.innerHTML = openBadgeHtml(); }); }, 60000); }); });
 })();

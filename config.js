@@ -30,17 +30,24 @@ window.CLINIC = {
   },
   hoursTbc: { Sunday: true },   // Sunday morning time still to be confirmed by the owner
 
-  // --- Dentist ---
-  doctor: {
-    name: { en: "Dr. Muhammad Waqas Bhutta", ur: "ڈاکٹر محمد وقاص بھٹہ" },
-    title: { en: "BDS · General Dentist", ur: "بی ڈی ایس · جنرل ڈینٹسٹ" },
-    experience: { en: "11 years of clinical experience", ur: "11 سال کا کلینیکل تجربہ" },  // to be confirmed by owner
-    past: { en: ["Ex-House Officer, Punjab Dental Hospital, Lahore", "Ex-Dental Surgeon, THQ Fort Abbas",
-                 "Root canal treatment, crowns, veneers and Hollywood smile makeovers"],
-            ur: ["سابق ہاؤس آفیسر، پنجاب ڈینٹل ہسپتال، لاہور", "سابق ڈینٹل سرجن، ٹی ایچ کیو ہسپتال فورٹ عباس",
-                 "روٹ کینال، کراؤن، وینیئر اور ہالی وڈ سمائل میں مہارت"] },
-    pmdc: "TO BE CONFIRMED",   // put the PMDC registration number here, or "" to hide the line
-    ladyDoctor: { en: "A lady doctor is not available at the clinic.", ur: "کلینک میں لیڈی ڈاکٹر دستیاب نہیں ہے۔" }
+  // --- Team (dentists + staff). Manage from Website Settings (admin.html) or edit here. ---
+  // show.<field>:false hides that field on the website (unverified details stay hidden until confirmed).
+  // archived:true = "left the clinic": hidden on the site but kept so it can be restored.
+  team: {
+    dentists: [
+      { id: "d1", archived: false, name: { en: "Dr. Muhammad Waqas Bhutta", ur: "ڈاکٹر محمد وقاص بھٹہ" },   // Urdu spelling: please confirm
+        designation: { en: "General Dentist", ur: "جنرل ڈینٹسٹ" },
+        qualifications: { en: "BDS", ur: "بی ڈی ایس" },
+        pmdc: "", experience: "", specialities: { en: "", ur: "" },
+        bio: { en: "", ur: "" },
+        past: { en: ["Ex-House Officer, Punjab Dental Hospital, Lahore", "Ex-Dental Surgeon, THQ Fort Abbas"], ur: ["سابق ہاؤس آفیسر، پنجاب ڈینٹل ہسپتال، لاہور", "سابق ڈینٹل سرجن، ٹی ایچ کیو ہسپتال فورٹ عباس"] },
+        languages: "", timings: { en: "", ur: "" }, photo: "", phone: "", note: { en: "A lady doctor is not available at the clinic.", ur: "کلینک میں لیڈی ڈاکٹر دستیاب نہیں ہے۔" },
+        // Unverified items are hidden until the owner confirms them (set to true to show):
+        show: { designation: true, qualifications: true, pmdc: false, experience: false, specialities: false, bio: false, past: false, languages: false, timings: false, phone: false, note: true } }
+    ],
+    staff: [
+      // { id: "s1", archived: false, name: {en:"", ur:""}, designation: {en:"Receptionist", ur:"ریسپشنسٹ"}, bio: {en:"", ur:""}, photo: "", show: true }
+    ]
   },
 
   // --- Social links ---
@@ -53,12 +60,13 @@ window.CLINIC = {
   googleReview: "https://g.page/r/Cb5t07w7WmiEECE/review",
   googleReviews: "https://www.google.com/search?q=Bashir+Dental+Clinic+Faqirwali+reviews",
 
-  // --- Highlights shown on the home page (value, label) ---
+  // --- Highlights shown on the home page. Only facts the clinic confirmed are on by default.
+  //     (Add "11+ years", "1000+ patients" etc. here ONLY after the owner confirms them.) ---
   highlights: [
-    { v: "11+", en: "Years clinical experience", ur: "سال کا کلینیکل تجربہ" },
-    { v: "1000+", en: "Happy patients treated", ur: "مطمئن مریضوں کا علاج" },
     { v: "X-Ray", en: "Digital dental X-rays on-site", ur: "کلینک میں ڈیجیٹل ایکسرے" },
-    { v: "Rs", en: "Clear price list, no surprises", ur: "واضح ریٹ لسٹ، کوئی چھپا خرچ نہیں" }
+    { v: "Rs", en: "Clear price list, no surprises", ur: "واضح ریٹ لسٹ، کوئی چھپا خرچ نہیں" },
+    { v: "6 days", en: "Open six days a week (Friday closed)", ur: "ہفتے میں چھ دن کھلا (جمعہ بند)" },
+    { v: "Same day", en: "Emergency appointments prioritised", ur: "ایمرجنسی کو اسی دن ترجیح" }
   ],
 
   // --- Service categories (services page + home cards). icon names: tooth, sparkle, braces, root, shield ---
@@ -138,11 +146,26 @@ window.CLINIC = {
       ["One side, full treatment", "ایک جبڑا، مکمل علاج", "60,000 – 80,000"] ] }
   ],
 
-  // --- Patient reviews shown on the home page. The owner must confirm these are genuine Google reviews;
-  //     delete the lines below (or set the array to []) to hide the section. ---
+  // --- Patient reviews (HIDDEN by default: show.reviews=false). The owner must confirm these are genuine
+  //     Google reviews before switching them on in Website Settings. ---
   reviews: [
     { name: "Sana R.", text: { en: "I was terrified of root canals until I came here. Dr. Bhutta explained every step and it was completely painless.", ur: "روٹ کینال سے بہت ڈر لگتا تھا، مگر یہاں ڈاکٹر صاحب نے ہر قدم سمجھایا اور بالکل درد نہیں ہوا۔" } },
     { name: "Imran K.", text: { en: "My daughter's braces treatment has been smooth from day one. Friendly staff, never a long wait.", ur: "میری بیٹی کے بریسز کا علاج پہلے دن سے آسان رہا۔ عملہ بہت اچھا ہے، زیادہ انتظار نہیں کرنا پڑتا۔" } },
     { name: "Ayesha M.", text: { en: "Clean clinic, honest pricing, and they call to remind you about appointments. Highly recommend.", ur: "صاف ستھرا کلینک، ایماندار ریٹ، اور اپائنٹمنٹ کی یاد دہانی کال بھی کرتے ہیں۔ بہت سفارش کرتی ہوں۔" } }
   ]
 };
+
+/* ---- Visibility switches (also in Website Settings) ---- */
+window.CLINIC.show = { reviews: false, highlights: true, facilities: true, treatments: true, videos: true, team: true, comparison: true };
+/* ---- Videos: per treatment {type:"builtin"|"url", url:""} + general gallery. Empty = built-in animation. ---- */
+window.CLINIC.videos = { byTreatment: {}, gallery: [] };
+/* ---- Theme: blue + white, taken from the clinic poster/logo. Change in Website Settings. ---- */
+window.CLINIC_THEMES = {
+  poster:  { label: { en: "Poster blue (default)", ur: "پوسٹر نیلا (ڈیفالٹ)" }, primary: "#0470B5", secondary: "#0B2A4A", accent: "#F5A31A", bg: "#FFFFFF", text: "#12263A" },
+  sky:     { label: { en: "Sky blue", ur: "آسمانی نیلا" },             primary: "#2A8BD6", secondary: "#123B66", accent: "#FF9F1C", bg: "#FFFFFF", text: "#12263A" },
+  navy:    { label: { en: "Deep navy", ur: "گہرا نیلا" },               primary: "#1D4E89", secondary: "#0A1F3C", accent: "#F2B134", bg: "#FFFFFF", text: "#0F1E33" },
+  teal:    { label: { en: "Blue-teal", ur: "نیلا فیروزی" },             primary: "#0A7E8C", secondary: "#13294B", accent: "#F5A31A", bg: "#FFFFFF", text: "#1B2A3A" },
+  green:   { label: { en: "Fresh green", ur: "تازہ سبز" },              primary: "#1E8E5A", secondary: "#0E3B2B", accent: "#F5A31A", bg: "#FFFFFF", text: "#13281F" },
+  violet:  { label: { en: "Soft violet", ur: "ہلکا جامنی" },            primary: "#5B5BD6", secondary: "#1E1B4B", accent: "#F59E0B", bg: "#FFFFFF", text: "#1B1A33" }
+};
+window.CLINIC.theme = Object.assign({ preset: "poster" }, window.CLINIC_THEMES.poster);

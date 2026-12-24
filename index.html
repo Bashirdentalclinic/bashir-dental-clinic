@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bashir Dental Clinic — Faqirwali | We Make You Smile</title>
 <meta name="description" content="Bashir Dental Clinic, Main Highway Road, Faqirwali. Root canal, crowns, fillings, dentures, braces and emergency care with a clear price list. Book online or WhatsApp 0307-0745426.">
-<meta name="theme-color" content="#0A7E8C">
+<meta name="theme-color" content="#0470B5">
 <link rel="canonical" href="https://bashirdentalclinic.github.io/bashir-dental-clinic/index.html">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="preload" as="image" href="images/clinic-room.webp" fetchpriority="high">
-<script type="application/ld+json">
+<script type="application/ld+json" id="ldDentist">
 {"@context":"https://schema.org","@type":"Dentist","name":"Bashir Dental Clinic","url":"https://bashirdentalclinic.github.io/bashir-dental-clinic/","logo":"https://bashirdentalclinic.github.io/bashir-dental-clinic/assets/logo.png","image":"https://bashirdentalclinic.github.io/bashir-dental-clinic/assets/poster.webp",
 "telephone":"+923070745426","email":"bashirdentalclinic1426@gmail.com","priceRange":"Rs 1,000 - Rs 80,000",
 "address":{"@type":"PostalAddress","streetAddress":"Main Highway Road, near Ibrar Petroleum","addressLocality":"Faqirwali","addressRegion":"Punjab","addressCountry":"PK"},
@@ -45,7 +45,7 @@
   <div data-render="badge"></div>
  </div>
  <div class="hero-media">
-  <img class="main" src="images/clinic-room.webp" width="1200" height="800" alt="A bright dental treatment room (illustrative photo)" data-i18n-alt="h.alt" fetchpriority="high">
+  <img class="main" data-img="hero" src="images/clinic-room.webp" width="1200" height="800" alt="A bright dental treatment room (illustrative photo)" data-i18n-alt="h.alt" fetchpriority="high">
   <div class="float-card fc2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8 9c.8-1.5 2.8-1.2 3 .5.2 1.8-.8 4 1 4s1.5-3.8 3-3.8c1.2 0 1.6-1.1 1-1.7"/></svg></span><span><span data-i18n="h.f2">Digital X-rays</span><small><span data-i18n="h.f2s">on-site, same visit</span></small></span></div>
   <div class="float-card fc1"><span class="ic">Rs</span><span><span data-i18n="h.f1">Clear price list</span><small><span data-i18n="h.f1s">Root canal from Rs 4,000</span></small></span></div>
  </div>
@@ -61,9 +61,32 @@
  </div>
 </section>
 
+<section class="bg-mint" id="treatments">
+ <div class="wrap">
+  <div class="section-head"><span class="eyebrow"><span data-i18n="tr.eb">Treatments explained</span></span><div class="smile-arc"></div><h2><span data-i18n="tr.h">What happens in each treatment</span></h2><p><span data-i18n="tr.p">Simple steps, visits, aftercare and reference prices for every treatment.</span></p></div>
+  <div class="treat-grid" data-render="treatgrid"></div>
+  <div class="center" style="margin-top:30px"><a class="btn btn-primary" href="treatments.html"><span class="arrow"><span data-i18n="tr.all">See all treatments in detail</span></span></a></div>
+ </div>
+</section>
+
+<section class="fac-band">
+ <div class="wrap">
+  <div class="section-head"><span class="eyebrow" style="color:#fff"><span data-i18n="fc.eb">Why choose us</span></span><div class="smile-arc"></div><h2 style="color:#fff"><span data-i18n="fc.h">Care built around your comfort</span></h2></div>
+  <div class="fac-grid" data-render="facilities"></div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <div class="section-head"><span class="eyebrow"><span data-i18n="vd.eb">Watch & learn</span></span><div class="smile-arc"></div><h2><span data-i18n="vd.h">Watch how it is done</span></h2><p><span data-i18n="vd.p">Short illustrative animations — tap to play.</span></p></div>
+  <div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))" data-render="videostrip"></div>
+  <div class="vgal" style="margin-top:22px" data-render="videogallery"></div>
+ </div>
+</section>
+
 <section class="bg-mint">
  <div class="wrap split">
-  <div class="photo"><img src="images/consultation.webp" width="1000" height="750" loading="lazy" alt="A dentist explaining a treatment plan to a patient (illustrative photo)" data-i18n-alt="w.alt"></div>
+  <div class="photo"><img data-img="why" src="images/consultation.webp" width="1000" height="750" loading="lazy" alt="A dentist explaining a treatment plan to a patient (illustrative photo)" data-i18n-alt="w.alt"></div>
   <div>
    <div class="section-head start" style="margin-bottom:22px"><span class="eyebrow"><span data-i18n="w.eb">Why patients trust us</span></span><h2><span data-i18n="w.h">Painless dentistry, explained clearly</span></h2></div>
    <ul class="checks">
@@ -88,8 +111,8 @@
 
 <section class="bg-cream" id="doctor">
  <div class="wrap">
-  <div class="section-head"><span class="eyebrow"><span data-i18n="d.eb">Meet the dentist</span></span><div class="smile-arc"></div><h2><span data-i18n="d.h">Led by an experienced dentist</span></h2></div>
-  <div class="card doc" data-render="doctor"></div>
+  <div class="section-head"><span class="eyebrow"><span data-i18n="d.eb">Meet the dentist</span></span><div class="smile-arc"></div><h2><span data-i18n="d.h2">Our dentists</span></h2></div>
+  <div class="team-grid" data-render="dentists"></div>
  </div>
 </section>
 
@@ -144,6 +167,7 @@
 <section><div class="wrap"><div class="cta-band"><h2><span data-i18n="cta.h">Ready for a healthier smile?</span></h2><p><span data-i18n="cta.p">Book online in a minute, or call and WhatsApp us. We confirm your slot on WhatsApp.</span></p><div data-render="cta"></div></div></div></section></main>
 <footer id="siteFooter"></footer>
 <script src="config.js"></script>
+<script src="treatments-data.js"></script>
 <script src="i18n.js"></script>
 <script src="site.js"></script>
 <script src="script.js"></script>

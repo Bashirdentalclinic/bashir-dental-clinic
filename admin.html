@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Website Settings — Bashir Dental Clinic</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body data-noboot>
+<header class="ah">
+  <img src="assets/logo.png" alt="" width="40" height="40">
+  <div><strong>Website Settings</strong> <span class="ur">ویب سائٹ کی سیٹنگز</span><br><small>Bashir Dental Clinic</small></div>
+  <div class="ah-actions">
+    <span id="dirty" class="dirty" hidden>● Unsaved changes</span>
+    <button class="btn ghost" id="btnPreview">👁 Preview</button>
+    <button class="btn primary" id="btnPublish">🚀 Publish</button>
+  </div>
+</header>
+<div class="layout">
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <main id="panel"></main>
+  <aside class="prev" id="prevBox" hidden>
+    <div class="prev-bar"><strong>Preview</strong>
+      <select id="prevPage"><option>index.html</option><option>treatments.html</option><option>about.html</option><option>services.html</option><option>contact.html</option></select>
+      <label><input type="radio" name="pv" value="m" checked> Mobile</label><label><input type="radio" name="pv" value="d"> Desktop</label>
+      <button class="btn ghost sm" id="prevClose">✕</button></div>
+    <div class="prev-frame m" id="prevFrameWrap"><iframe id="prevFrame" title="Preview"></iframe></div>
+  </aside>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="modal" hidden></div>
+<script src="config.js"></script>
+<script src="treatments-data.js"></script>
+<script src="i18n.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

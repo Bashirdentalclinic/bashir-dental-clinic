@@ -1,0 +1,2 @@
+# Settings architecture
+`config.js` + `treatments-data.js` hold the built-in defaults. `settings.json` (committed by `admin.html` through the GitHub Contents API) is merged over them by `site.js` (objects deep-merged, arrays replaced; `treatments`/`facilities` merged by `id`). `?preview=1` reads the draft from localStorage instead. The file is plain JSON, so it can be reused by a future Firebase booking phase. The GitHub token is never stored in the repo.
