@@ -267,8 +267,8 @@ html[lang=ur] .price-row b::before{content:'روپے ';}
 .field.invalid input,.field.invalid select{border-color:#B3261E}
 .req{color:#B3261E}
 #formStatus{display:none;margin-top:16px;padding:14px 16px;border-radius:12px;font-size:.92rem}
-#formStatus.err{display:block;background:#FFF1EE;border:1px solid #f3b9ad;color:#7a1d12}
-#formStatus.ok{display:block;background:#E8F8EE;border:1px solid #b5e5c6;color:#14522b}
+#formStatus.err{display:block !important;background:#FFF1EE;border:1px solid #f3b9ad;color:#7a1d12}
+#formStatus.ok{display:block !important;background:#E8F8EE;border:1px solid #b5e5c6;color:#14522b}
 .info-list li{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
 .info-list li:last-child{border-bottom:0}
 .info-list .icon-box{width:44px;height:44px;border-radius:12px}
@@ -330,3 +330,5 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;max-wi
 a[href^="tel:"],bdi{unicode-bidi:isolate}
 .price-grid{align-items:start}
 .g2>*:last-child:nth-child(odd){grid-column:1/-1}
+bdi{white-space:nowrap}
+@media(max-width:760px){.hero-actions .btn:nth-child(3){display:none}}
