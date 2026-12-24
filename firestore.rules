@@ -20,7 +20,7 @@ service cloud.firestore {
     }
     match /siteImages/{id} {
       allow read: if true;
-      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['path','dataUrl','updatedAt']) && request.resource.data.dataUrl is string && request.resource.data.dataUrl.size() < 700000 && request.resource.data.path.matches('^images/[A-Za-z0-9._/-]{1,120}$');
+      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['path','dataUrl','updatedAt']) && request.resource.data.dataUrl is string && request.resource.data.dataUrl.size() < 700000 && request.resource.data.path.matches('^(images|uploads)/[A-Za-z0-9._/-]{1,120}$');
       allow delete: if isAdmin();
     }
 
