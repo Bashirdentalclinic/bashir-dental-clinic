@@ -32,6 +32,7 @@
  <div>
   <div class="section-head start" style="margin-bottom:24px"><span class="eyebrow"><span data-i18n="bk.eb">Reserve your slot</span></span><h2><span data-i18n="bk.h">Book your appointment</span></h2><p><span data-i18n="bk.p">Fill in your details and we'll confirm your slot over WhatsApp.</span></p></div>
   <div class="card">
+   <div class="langsw" id="bkLang" role="group" aria-label="Language / زبان"><span><span data-i18n="bk.lang">Language</span>:</span><button type="button" data-lang="ur">اردو</button><button type="button" data-lang="en">English</button></div>
    <form id="bookForm" novalidate>
     <div class="field-row">
      <div class="field" id="g-name"><label for="fName"><span data-i18n="bk.name">Full name</span> <span class="req">*</span></label><input type="text" id="fName" required autocomplete="name" placeholder="Your full name" data-i18n-ph="bk.nph" aria-describedby="e-name"><p class="err-msg" id="e-name" role="alert"><span data-i18n="bk.en">Please enter your name.</span></p></div>
@@ -57,11 +58,12 @@
     <div class="field"><label for="fService"><span data-i18n="bk.svc">Service needed</span></label><select id="fService">
      <option value="General Checkup" data-i18n="bk.s1x">General Checkup</option><option value="Cosmetic Dentistry" data-i18n="bk.s2x">Cosmetic Dentistry</option><option value="Orthodontics (Braces/Aligners)" data-i18n="bk.s3x">Orthodontics (Braces/Aligners)</option><option value="Root Canal Treatment" data-i18n="bk.s4x">Root Canal Treatment</option><option value="Emergency Care" data-i18n="bk.s5x">Emergency Care</option><option value="Other" data-i18n="bk.s6x">Other</option></select></div>
     <div class="field"><label for="fReason"><span data-i18n="bk.notes">Problem / complaint and notes</span></label><textarea id="fReason" rows="3" placeholder="Tell us more about your concern (optional)" data-i18n-ph="bk.nph2"></textarea></div>
-    <button type="submit" class="btn btn-primary" style="width:100%"><span data-i18n="bk.submit">Confirm appointment request</span></button>
+    <div class="bk-photos" id="bkPhotos"><h4>📷 <span data-i18n="bk.ph">Add photos / documents (optional)</span></h4><p class="note" style="text-align:start"><span data-i18n="bk.phn">Photos of the problem tooth or an X-ray help the dentist. Send them on WhatsApp, or upload them securely with this request.</span></p><div id="bkUp"></div></div>
+    <div class="field bk-lang"><label for="fMsgLang"><span data-i18n="bk.msgl">Language of the WhatsApp message to the clinic</span></label><select id="fMsgLang"><option value="ur">اردو (Urdu)</option><option value="en">English</option></select></div>
+    <button type="submit" class="btn btn-primary" id="bkSubmit" style="width:100%"><span data-i18n="bk.submit">Confirm appointment request</span></button>
     <p class="note" style="text-align:start"><span data-i18n="bk.how">WhatsApp will open with your request written for you — press SEND there to finish.</span></p>
    </form>
    <div id="formStatus" role="status" aria-live="polite"></div>
-   <details id="shareCase" class="card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">📷 <span data-i18n="bk.share">Share your case (photos / X-ray / documents)</span></summary><div data-upload="contact" style="margin-top:12px"></div></details>
   </div>
  </div>
  <div>
@@ -87,6 +89,7 @@
 <script src="site.js"></script>
 <script src="extras.js"></script>
 <script src="script.js"></script>
+<script src="uploads.js"></script>
 <script>
 /* Booking form — same data + same submitBooking() (script.js) as before; only validation/look improved. */
 (function(){
@@ -125,30 +128,53 @@
   }
   function fullPhone(){var d=document.getElementById("fPhone").value.replace(/[^\d+]/g,""),cc=document.getElementById("fCC").value; if(d.charAt(0)==="+")return d; d=d.replace(/^00/,""); if(!cc)return d; if(d.indexOf(cc)===0&&d.length>cc.length+8)return "+"+d; return "+"+cc+d.replace(/^0+/,"");}
   document.addEventListener("bdc:render",function(){var ds=(window.CLINIC.team&&window.CLINIC.team.dentists||[]).filter(function(x){return !x.archived;}),sel=document.getElementById("fDentist"),g=document.getElementById("g-dentist"),keep=sel.value; if(ds.length<2){g.hidden=true;sel.innerHTML="";return;} g.hidden=false; sel.innerHTML='<option value="">'+(BDC.lang()==="ur"?"کوئی بھی":"Any available")+'</option>'+ds.map(function(x){var n=BDC.L(x.name);return '<option value="'+n.replace(/"/g,"&quot;")+'">'+n+'</option>';}).join(""); sel.value=keep;});
+  function collect(){
+    var sv=document.getElementById("fService"), so=sv.options[sv.selectedIndex];
+    return {
+      name:document.getElementById("fName").value, phone:document.getElementById("fPhone").value, age:document.getElementById("fAge").value, gender:document.getElementById("fGender").value,
+      date:dateIn.value, time:timeIn.value, service:sv.value, serviceKey:so&&so.getAttribute("data-i18n")||"",
+      city:document.getElementById("fCity").value, address:document.getElementById("fAddr").value,
+      phoneFull:fullPhone(), dentist:document.getElementById("fDentist").value, duration:document.getElementById("fDur").value,
+      reason:document.getElementById("fReason").value, source:"Website Contact Page"
+    };
+  }
+  var ml=document.getElementById("fMsgLang"), mlTouched=false; ml.addEventListener("change",function(){mlTouched=true;});
+  function syncLang(){ if(!mlTouched) ml.value=BDC.lang(); [].forEach.call(document.querySelectorAll("#bkLang button"),function(b){var on=b.dataset.lang===BDC.lang(); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);}); }
+  document.addEventListener("bdc:render",syncLang); syncLang();
+  [].forEach.call(document.querySelectorAll("#bkLang button"),function(b){b.addEventListener("click",function(){BDC.setLang(b.dataset.lang);});});
+  var BK=window.BKUP=BDC_UPLOAD.mount(document.getElementById("bkUp"),{embedded:true});
+  function UR(){return BDC.lang()==="ur";}
+  function say(en,ur,bad){var st=document.getElementById("formStatus"); st.dir=UR()?"rtl":"ltr"; st.className=bad?"err":""; st.style.display="block"; st.textContent=UR()?ur:en;}
+  /* "Send photos on WhatsApp": Web Share with the files when the phone supports it; otherwise save the photos and open WhatsApp with the text */
+  BK.onShare=function(){
+    var files=BK.files(); if(!files.length) return; var o={lang:ml.value,photos:files.length}, d=collect(), url=bookingUrl(d,o), text=bookingText(d,o);
+    if(navigator.canShare&&navigator.share&&navigator.canShare({files:files})){
+      navigator.share({files:files,text:text,title:"Bashir Dental Clinic"}).then(function(){BK.say(UR()?"شیئر ہو گیا۔ کلینک کا واٹس ایپ چن کر Send دبائیں۔ آپ کی اپائنٹمنٹ کلینک کے جواب تک تصدیق شدہ نہیں ہے۔":"Shared. Choose the clinic’s WhatsApp and press Send. Your appointment is NOT confirmed until the clinic replies.");},function(e){ if(e&&e.name==="AbortError") BK.say(UR()?"شیئر منسوخ ہو گیا۔":"Sharing was cancelled."); else BK.say(UR()?"اس فون پر خود بخود شیئر نہیں ہو سکا۔ دوبارہ کوشش کریں۔":"Could not share automatically on this phone. Please try again.",true); });
+    } else {
+      var w=window.open(url,"_blank");
+      files.forEach(function(f,i){ setTimeout(function(){var a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},1500);},i*350); });
+      BK.say(UR()?"آپ کے فون میں "+files.length+" تصویر/تصاویر محفوظ کی گئیں اور واٹس ایپ کھلا ہے۔ ضروری: واٹس ایپ چیٹ میں 📎 دبا کر یہ تصاویر خود لگائیں، پھر Send دبائیں۔":files.length+" photo(s) were saved to your phone and WhatsApp was opened. IMPORTANT: in the WhatsApp chat tap 📎, attach these photos yourself, then press Send.");
+      if(!w) BK.say(UR()?"واٹس ایپ خود نہیں کھلا۔ فارم جمع کروا کر نیچے والا بٹن دبائیں۔":"WhatsApp did not open. Submit the form and use the button in the pop-up.",true);
+    }
+  };
+  var btn=document.getElementById("bkSubmit");
   form.addEventListener("submit",function(e){
     e.preventDefault();
     if(!validate())return;
-    var data={
-      name:document.getElementById("fName").value,
-      phone:document.getElementById("fPhone").value,
-      age:document.getElementById("fAge").value,
-      gender:document.getElementById("fGender").value,
-      date:dateIn.value,
-      time:timeIn.value,
-      service:document.getElementById("fService").value,
-      city:document.getElementById("fCity").value, address:document.getElementById("fAddr").value,
-      phoneFull:fullPhone(), dentist:document.getElementById("fDentist").value, duration:document.getElementById("fDur").value,
-      reason:document.getElementById("fReason").value,
-      source:"Website Contact Page"
-    };
-    submitBooking(data,document.getElementById("formStatus"));
-    this.reset(); updateHint();
+    var data=collect(), o={lang:ml.value}, st=document.getElementById("formStatus");
+    function done(){ submitBooking(data,st,o); if(o.code) BK.reset(); else if(o.photos){ var add=UR()?" 📷 آپ نے "+o.photos+" تصویر/تصاویر چنی ہیں — انہیں واٹس ایپ چیٹ میں خود لگائیں (یا فارم کے نیچے “تصاویر واٹس ایپ پر بھیجیں” استعمال کریں)۔":" 📷 You chose "+o.photos+" photo(s) — attach them in the WhatsApp chat yourself (or use “Send photos on WhatsApp” in the form)."; st.insertAdjacentHTML("beforeend","<br>"+add); } form.reset(); mlTouched=false; syncLang(); updateHint(); }
+    if(BK.wantsUpload()){
+      btn.disabled=true; say("Uploading your photos… please wait.","آپ کی تصاویر اپ لوڈ ہو رہی ہیں… انتظار کریں۔");
+      BK.upload({name:data.name,phone:data.phoneFull,age:data.age,problem:data.reason}).then(function(code){ o.code=code; btn.disabled=false; done(); },function(err){ btn.disabled=false; say("Your photos could not be uploaded: "+(err&&err.msg||"")+" Your booking was NOT sent. You can untick the upload box and send the booking, then send photos on WhatsApp.","تصاویر اپ لوڈ نہیں ہو سکیں: "+(err&&err.msg||"")+" آپ کی بکنگ ابھی نہیں بھیجی گئی۔ آپ اپ لوڈ کا خانہ ہٹا کر بکنگ بھیج سکتے ہیں، پھر تصاویر واٹس ایپ پر بھیجیں۔",true); });
+      return;
+    }
+    if(BK.hasFiles()) o.photos=BK.count();
+    done();
   });
   var ic={ic1:"pin",ic2:"phone",ic3:"mail",ic4:"clock"};
   function icons(){Object.keys(ic).forEach(function(k){var el=document.getElementById(k); if(el)el.innerHTML=BDC_ICON(ic[k],"");});}
   icons();
 })();
 </script>
-<script src="uploads.js"></script>
 </body>
 </html>

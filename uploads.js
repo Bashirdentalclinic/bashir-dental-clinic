@@ -48,7 +48,20 @@
     function waText(code) { var L = [X("Hello Bashir Dental Clinic,", "السلام علیکم بشیر ڈینٹل کلینک،")]; if (code) L.push(X("I uploaded photos/documents on your website. Reference code: ", "میں نے آپ کی ویب سائٹ پر تصاویر/دستاویزات اپ لوڈ کی ہیں۔ حوالہ کوڈ: ") + code); else L.push(X("I would like to send photos of my teeth. I will attach them in this chat.", "میں اپنے دانتوں کی تصاویر بھیجنا چاہتا/چاہتی ہوں۔ میں انہیں اس چیٹ میں لگا دوں گا/گی۔"));
       if (st.name.trim()) L.push(X("Name: ", "نام: ") + st.name.trim()); if (st.phone.trim()) L.push("WhatsApp: " + st.phone.trim()); if (st.problem.trim()) L.push(X("Problem: ", "مسئلہ: ") + st.problem.trim()); var est = opts.estimate && opts.estimate(); if (est) L.push("", est); return L.join("\n"); }
     function wa(code) { return "https://wa.me/" + WA + "?text=" + encodeURIComponent(waText(code)); }
+    function drawEmb() {   /* compact version used INSIDE the booking form: pick photos, optionally upload with the booking, or share them on WhatsApp */
+      var c = cfg(), can = live() && c.on, d = st.done, h = "";
+      if (d) h += '<div class="upl-ok" role="status"><b>✓ ' + esc(X("Photos uploaded. Reference code:", "تصاویر اپ لوڈ ہو گئیں۔ حوالہ کوڈ:")) + '</b> <span class="upl-code" dir="ltr" id="upCodeEmb">' + esc(d.code) + "</span></div>";
+      h += '<label class="upl-drop"><input type="file" id="upFile" accept="image/*,application/pdf" multiple' + (st.files.length >= MAXF ? " disabled" : "") + '><span>＋ ' + esc(X("Choose photos / X-ray / PDF (up to " + MAXF + ")", "تصاویر / ایکس رے / PDF چنیں (زیادہ سے زیادہ " + MAXF + ")")) + "</span></label>";
+      h += '<div class="upl-list">' + st.files.map(function (f, i) { return '<div class="upl-item">' + (f.type === "application/pdf" ? '<span class="pdf">PDF</span>' : '<img alt="" src="' + f.url + '">') + "<div><b>" + esc(f.name) + "</b><br><small>" + kb(f.size) + '</small></div><button type="button" class="btn btn-outline" data-rm="' + i + '" aria-label="' + esc(X("Remove ", "ہٹائیں ") + f.name) + '">✕</button></div>'; }).join("") + "</div>";
+      if (st.files.length) {
+        if (can) h += '<label class="chk upl-consent"><input type="checkbox" id="upConsent"' + (st.consent ? " checked" : "") + '><span>' + esc(X("Also upload these photos securely with my request, so the dentist can see them (kept " + c.days + " days, then deleted). I agree that Bashir Dental Clinic stores them and my booking details only for this purpose.", "یہ تصاویر میری درخواست کے ساتھ محفوظ طریقے سے اپ لوڈ کریں تاکہ ڈاکٹر دیکھ سکے (" + c.days + " دن رکھی جاتی ہیں، پھر ڈیلیٹ)۔ میں اجازت دیتا/دیتی ہوں کہ بشیر ڈینٹل کلینک انہیں اور میری بکنگ کی معلومات صرف اسی مقصد کے لیے محفوظ کرے۔")) + "</span></label>";
+        else h += '<div class="geo bad upl-off">' + esc(live() ? X("Secure upload is switched off right now — use the WhatsApp button.", "محفوظ اپ لوڈ فی الحال بند ہے — واٹس ایپ بٹن استعمال کریں۔") : X("Secure upload is not set up yet — use the WhatsApp button.", "محفوظ اپ لوڈ ابھی سیٹ نہیں — واٹس ایپ بٹن استعمال کریں۔")) + "</div>";
+        h += '<div class="row-btns"><button type="button" class="btn btn-outline" id="upShare">💬 ' + esc(X("Send photos on WhatsApp", "تصاویر واٹس ایپ پر بھیجیں")) + '</button></div><small class="muted">' + esc(X("Tip: if your phone cannot attach them automatically, the photos are saved to your phone and WhatsApp opens — you must attach them in the chat yourself.", "اگر فون خود تصاویر نہ لگا سکے تو تصاویر آپ کے فون میں محفوظ ہوں گی اور واٹس ایپ کھلے گا — آپ کو چیٹ میں خود تصاویر لگانی ہوں گی۔")) + "</small>";
+      }
+      h += '<div class="upl-msg" role="status" aria-live="polite">' + (st.err ? '<span class="err">' + esc(st.err) + "</span>" : esc(st.msg)) + "</div>"; el.innerHTML = h; bind();
+    }
     function draw() {
+      if (opts.embedded) return drawEmb();
       var c = cfg(), can = live() && c.on, d = st.done;
       var h = '<div class="upl card"><h3>📷 ' + esc(X("Add photos of your teeth (optional)", "اپنے دانتوں کی تصاویر شامل کریں (اختیاری)")) + "</h3>";
       if (d) { h += '<div class="upl-ok" role="status"><b>✓ ' + esc(X("Received. Your reference code:", "موصول ہو گیا۔ آپ کا حوالہ کوڈ:")) + '</b><div class="upl-code" dir="ltr">' + esc(d.code) + "</div><p>" + esc(X("Please quote this code when you message the clinic. Only the dentist can see your files. They are deleted automatically after " + c.days + " day(s).", "کلینک کو پیغام دیتے وقت یہ کوڈ ضرور لکھیں۔ آپ کی فائلیں صرف ڈاکٹر دیکھ سکتا ہے اور " + c.days + " دن بعد خود بخود ڈیلیٹ ہو جاتی ہیں۔")) + '</p><a class="btn btn-primary" id="upWa" target="_blank" rel="noopener" href="' + esc(wa(d.code)) + '">' + esc(X("Send the code on WhatsApp", "واٹس ایپ پر کوڈ بھیجیں")) + '</a> <button type="button" class="btn btn-outline" id="upAgain">' + esc(X("Add another case", "ایک اور کیس")) + "</button></div></div>"; el.innerHTML = h; var ag = el.querySelector("#upAgain"); ag.onclick = function () { st.done = null; st.files = []; st.consent = false; draw(); }; return; }
@@ -65,15 +78,16 @@
       h += '<div class="upl-msg" role="status" aria-live="polite">' + (st.err ? '<span class="err">' + esc(st.err) + "</span>" : esc(st.msg)) + '</div><p style="margin-top:10px"><a class="btn btn-outline" id="upWa2" target="_blank" rel="noopener" href="' + esc(wa("")) + '">💬 ' + esc(X("Send photos on WhatsApp instead", "تصاویر واٹس ایپ پر بھیجیں")) + '</a></p><small class="muted">' + esc(X("(opens WhatsApp — attach the photos in the chat yourself)", "(واٹس ایپ کھلے گا — تصاویر چیٹ میں خود لگائیں)")) + "</small></div>";
       el.innerHTML = h; bind();
     }
-    function snap() { var g = function (i) { var x = el.querySelector(i); return x ? x.value : ""; }; if (el.querySelector("#upName")) { st.name = g("#upName"); st.phone = g("#upPhone"); st.age = g("#upAge"); st.problem = g("#upProb"); st.consent = el.querySelector("#upConsent").checked; } }
+    function snap() { var g = function (i) { var x = el.querySelector(i); return x ? x.value : ""; }; if (opts.embedded) { var cc = el.querySelector("#upConsent"); if (cc) st.consent = cc.checked; return; } if (el.querySelector("#upName")) { st.name = g("#upName"); st.phone = g("#upPhone"); st.age = g("#upAge"); st.problem = g("#upProb"); st.consent = el.querySelector("#upConsent").checked; } }
     function bind() {
       var f = el.querySelector("#upFile"); if (!f) return;
-      ["#upName", "#upPhone", "#upAge", "#upProb", "#upConsent"].forEach(function (s) { var x = el.querySelector(s); x.oninput = x.onchange = snap; });
+      ["#upName", "#upPhone", "#upAge", "#upProb", "#upConsent"].forEach(function (s) { var x = el.querySelector(s); if (x) x.oninput = x.onchange = snap; });
       f.onchange = function () { snap(); var list = [].slice.call(f.files), room = MAXF - st.files.length; if (list.length > room) { st.err = X("Only " + MAXF + " files are allowed per case.", "ایک کیس میں زیادہ سے زیادہ " + MAXF + " فائلیں۔"); list = list.slice(0, room); } else st.err = ""; st.msg = X("Preparing…", "تیار ہو رہا ہے…"); draw();
         var chain = Promise.resolve(); list.forEach(function (file) { chain = chain.then(function () { return prepare(file).then(function (p) { p.url = p.type === "application/pdf" ? "" : URL.createObjectURL(p.blob); st.files.push(p); }, function (e) { st.err = (st.err ? st.err + " " : "") + ({ pdfbig: X(e.name + " is " + kb(e.size) + " — PDFs must be 600 KB or less. Send it on WhatsApp instead.", e.name + " " + kb(e.size) + " ہے — PDF 600 KB یا کم ہو۔ اسے واٹس ایپ پر بھیجیں۔"), type: X(e.name + ": only photos and PDF files are accepted.", e.name + ": صرف تصاویر اور PDF قبول ہیں۔"), decode: X(e.name + ": this picture could not be read. Try another photo.", e.name + ": یہ تصویر نہیں کھل سکی۔ دوسری آزمائیں۔") }[e.key] || String(e.key)); }); }); });
         chain.then(function () { st.msg = st.files.length ? X("Ready: " + st.files.length + " file(s), " + kb(st.files.reduce(function (a, x) { return a + x.size; }, 0)) + " in total.", "تیار: " + st.files.length + " فائل، کل " + kb(st.files.reduce(function (a, x) { return a + x.size; }, 0)) + "۔") : ""; draw(); }); };
       el.querySelectorAll("[data-rm]").forEach(function (b) { b.onclick = function () { snap(); st.files.splice(+b.dataset.rm, 1); st.msg = ""; draw(); }; });
-      el.querySelector("#upSend").onclick = submit;
+      var sb = el.querySelector("#upSend"); if (sb) sb.onclick = submit;
+      var sh = el.querySelector("#upShare"); if (sh) sh.onclick = function () { snap(); if (api.onShare) api.onShare(); };
     }
     function submit() {
       snap(); st.err = ""; st.msg = "";
@@ -82,11 +96,28 @@
       if (!st.consent) { st.err = X("Please tick the consent box.", "براہِ کرم اجازت کا خانہ ٹک کریں۔"); return draw(); }
       if (recent().length >= 3) { st.err = X("You have already sent 3 cases today. Please use WhatsApp for more.", "آج آپ تین کیس بھیج چکے ہیں۔ مزید کے لیے واٹس ایپ استعمال کریں۔"); return draw(); }
       st.estimate = (opts.estimate && opts.estimate()) || ""; st.busy = true; st.msg = X("Uploading… please wait", "اپ لوڈ ہو رہا ہے… انتظار کریں"); draw();
+      runUpload().then(function (code) { st.busy = false; st.done = { code: code }; draw(); }).catch(function (e) { st.busy = false; st.err = upErr(e) + " " + X("Use the WhatsApp button below instead.", "نیچے واٹس ایپ بٹن استعمال کریں۔"); draw(); });
+    }
+    function upErr(e) { return e.status === 403 ? X("The upload was refused (check your phone’s date and time, or try again later).", "اپ لوڈ قبول نہیں ہوا (فون کی تاریخ/وقت چیک کریں یا بعد میں کوشش کریں)۔") : X("Could not upload (no internet or the service is busy).", "اپ لوڈ نہیں ہو سکا (انٹرنیٹ نہیں یا سروس مصروف)۔"); }
+    function runUpload() {
       var code = newCode(), days = cfg().days, tries = 0;
       function attempt(ms) { return send(code, st, ms).catch(function (e) { if (e.status === 403 && tries++ < 1) return attempt(Date.now() + 26 * 3600e3); if (e.status === 409 && tries++ < 3) { code = newCode(); return attempt(ms); } throw e; }); }
-      attempt(Date.now() + days * 864e5 - 30 * 60e3).then(function () { var log = recent(); log.push(Date.now()); LS.s(LOGK, JSON.stringify(log)); st.busy = false; st.done = { code: code }; draw(); }).catch(function (e) { st.busy = false; st.err = (e.status === 403 ? X("The upload was refused (check your phone’s date and time, or try again later).", "اپ لوڈ قبول نہیں ہوا (فون کی تاریخ/وقت چیک کریں یا بعد میں کوشش کریں)۔") : X("Could not upload (no internet or the service is busy).", "اپ لوڈ نہیں ہو سکا (انٹرنیٹ نہیں یا سروس مصروف)۔")) + " " + X("Use the WhatsApp button below instead.", "نیچے واٹس ایپ بٹن استعمال کریں۔"); draw(); });
+      return attempt(Date.now() + days * 864e5 - 30 * 60e3).then(function () { var log = recent(); log.push(Date.now()); LS.s(LOGK, JSON.stringify(log)); return code; });
     }
-    document.addEventListener("bdc:render", function () { if (!st.busy) { if (el.querySelector("#upName")) snap(); draw(); } }); draw();
+    /* ---- handle used by the booking form (embedded mode) ---- */
+    var api = {
+      hasFiles: function () { return st.files.length > 0; }, wantsUpload: function () { snap(); return st.files.length > 0 && !!st.consent && live() && cfg().on; }, count: function () { return st.files.length; },
+      upload: function (info) { snap(); info = info || {}; st.name = info.name || ""; st.phone = info.phone || ""; st.age = info.age || ""; st.problem = info.problem || ""; st.estimate = "";
+        if (recent().length >= 3) return Promise.reject({ msg: X("You have already sent 3 cases today. Please use the WhatsApp photo button.", "آج آپ تین کیس بھیج چکے ہیں۔ براہِ کرم واٹس ایپ فوٹو بٹن استعمال کریں۔") });
+        st.busy = true; st.err = ""; st.msg = X("Uploading photos… please wait", "تصاویر اپ لوڈ ہو رہی ہیں… انتظار کریں"); draw();
+        return runUpload().then(function (code) { st.busy = false; st.done = { code: code }; st.msg = ""; draw(); return code; }, function (e) { st.busy = false; st.err = upErr(e); draw(); throw { msg: upErr(e) }; }); },
+      files: function () { return st.files.map(function (f) { try { return new File([f.blob], f.name, { type: f.type }); } catch (e) { var b = f.blob; b.name = f.name; return b; } }); },
+      clear: function () { st.files = []; st.consent = false; st.msg = ""; st.err = ""; draw(); },
+      reset: function () { st.done = null; st.files = []; st.consent = false; st.msg = ""; st.err = ""; draw(); },
+      say: function (m, isErr) { if (isErr) { st.err = m; st.msg = ""; } else { st.msg = m; st.err = ""; } draw(); }, code: function () { return st.done ? st.done.code : ""; }, onShare: null
+    };
+    mount.last = api;
+    document.addEventListener("bdc:render", function () { if (!st.busy) { snap(); draw(); } }); draw(); return api;
   }
   window.BDC_UPLOAD = { mount: mount, _compress: compressImage, _prepare: prepare };
   document.addEventListener("bdc:render", function once() { document.removeEventListener("bdc:render", once); [].forEach.call(document.querySelectorAll("[data-upload]"), function (el) { mount(el, { estimate: el.dataset.upload === "estimate" ? function () { try { return BDC_EST.summary(); } catch (e) { return ""; } } : null }); }); });

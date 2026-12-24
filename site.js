@@ -415,6 +415,6 @@
     var sc = document.createElement("script"); sc.src = "video.js"; sc.onload = go; document.body.appendChild(sc);
   });
   window.addEventListener("message", function (e) { if (e.origin === location.origin && e.data && e.data.type === "bdc-theme" && location.search.indexOf("preview=1") > -1) { applyTheme(e.data.theme); if (e.data.layout) { C.layout = e.data.layout; C.theme = e.data.theme; if (window.BDC_DESIGN) { BDC_DESIGN.apply(C); BDC_DESIGN.sections(C); } } } });
-  window.BDC.boot = boot; window.BDC.renderAll = renderAll;
+  window.BDC.boot = boot; window.BDC.renderAll = renderAll; window.BDC.setLang = setLang;
   document.addEventListener("DOMContentLoaded", function () { if (document.body.hasAttribute("data-noboot")) return; boot().then(function () { renderAll(); setupLightbox(); setInterval(function () { document.querySelectorAll("[data-render=badge]").forEach(function (el) { el.innerHTML = openBadgeHtml(); }); }, 60000); }); });
 })();
