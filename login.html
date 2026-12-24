@@ -37,8 +37,10 @@
     <div class="tabs2" id="mtabs" role="tablist"></div>
     <form id="formPw" autocomplete="on" novalidate>
       <label for="pw">Password / پاس ورڈ</label><input type="password" id="pw" name="password" autocomplete="current-password" required>
+      <label class="hint" id="trustBox" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="trustDev"> <span>Trust this device for <span id="trustDays">30</span> days (skips the location / e-mail-link step here; password still needed) / اس ڈیوائس پر بھروسہ کریں</span></label>
       <button type="submit" class="btn primary" id="btnPw">🔐 Sign in</button>
     </form>
+    <button type="button" class="btn ghost" id="btnForget" hidden>Forget this trusted device / اس ڈیوائس کو بھلا دیں</button>
     <div id="pGoogle" hidden><p class="sub">Sign in with the admin’s Google account (<b class="maskA"></b>). Any other Google account is refused.</p><button type="button" class="btn primary" id="btnGoogle">Sign in with Google</button></div>
     <div id="pLink" hidden><p class="sub">No password needed: we e-mail a one-time link to <b class="maskA"></b>.</p><button type="button" class="btn primary" id="btnLink2">✉ Send sign-in link</button></div>
     <div id="pForgot" hidden>

@@ -14,6 +14,10 @@
   function lockLeft() { try { var o = JSON.parse(LS.g("bdc_login_fail") || "{}"); return o.until && o.until > Date.now() ? Math.ceil((o.until - Date.now()) / 60000) : 0; } catch (e) { return 0; } }
   function failed() { var o = {}; try { o = JSON.parse(LS.g("bdc_login_fail") || "{}"); } catch (e) {} o.n = (o.until && o.until < Date.now() ? 0 : o.n || 0) + 1; if (o.n >= LOCK_N) { o.until = Date.now() + LOCK_MS; o.n = 0; } LS.s("bdc_login_fail", JSON.stringify(o)); return o; }
   function okClear() { LS.s("bdc_login_fail", "{}"); }
+  var TRUST_DAYS = Math.max(1, Math.min(90, +SL.trustDays || 30));
+  function trustInfo() { try { var o = JSON.parse(LS.g("bdc_trust") || "null"); return o && o.id && o.exp > Date.now() ? o : null; } catch (e) { return null; } }
+  function trustSet() { var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a); LS.s("bdc_trust", JSON.stringify({ id: Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""), exp: Date.now() + TRUST_DAYS * 864e5 })); }
+  function trustClear() { try { localStorage.removeItem("bdc_trust"); } catch (e) {} }
   function linkVerified() { var t = +sessionStorage.getItem("bdc_link_ok") || 0; return Date.now() - t < LINK_OK_MS; }
   function errText(e) {
     var c = (e && (e.code || e.message)) || ""; if (/too-many-requests/.test(c)) return "Too many attempts. Firebase has paused this account for a while — wait and try again, or use “Forgot password”.";
@@ -24,7 +28,7 @@
   var leaving = false;
   function goAdmin() { if (leaving) return; leaving = true; var n = /[?&]next=([\w.-]+)/.exec(location.search); location.replace((n && /^[\w-]+\.html$/.test(n[1]) ? n[1] : "admin.html")); }
   function trust(u, typed) { if (u && u.email && typed && u.email.toLowerCase() === typed.toLowerCase()) { try { sessionStorage.setItem("bdc_admin_email", typed.toLowerCase()); } catch (e) {} } }
-  function afterAuth(u) { var typed = em(); trust(u, typed); if (!BDC_FB.allowed(u) || (typed && u.email.toLowerCase() !== typed)) { return drv.signOut().then(function () { msg("This account (" + (u && u.email) + ") is not allowed. Only the admin Gmail can sign in.", "e"); failed(); }); } okClear(); goAdmin(); }
+  function afterAuth(u) { var typed = em(); trust(u, typed); if (!BDC_FB.allowed(u) || (typed && u.email.toLowerCase() !== typed)) { return drv.signOut().then(function () { msg("This account (" + (u && u.email) + ") is not allowed. Only the admin Gmail can sign in.", "e"); failed(); }); } okClear(); try { var tb = $("#trustDev"); if (tb && tb.checked && (SL.geofence === false || geo.status === "inside" || linkVerified())) trustSet(); } catch (e) {} goAdmin(); }
   function guard() { var m = lockLeft(); if (m) { msg("Too many wrong attempts. Please wait " + m + " minute(s).", "e"); return false; } return true; }
   function tabs() {
     var T = [["pw", "Password"], ["google", "Google"], ["link", "E-mail link"], ["forgot", "Forgot?"]];
@@ -74,7 +78,9 @@
         }).catch(function (e) { msg("The link is not valid or has expired. Send a new one. (" + ((e && e.code) || "error") + ")", "e"); });
       }
     }).catch(function (e) { msg("Could not reach Firebase (" + (e && e.message) + "). Check the internet and the settings in firebase-config.js.", "e"); });
-    if (SL.geofence !== false) { $("#btnGeo").onclick = checkGeo; show("#geo", true); applyGeo(); if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "geolocation" }).then(function (p) { if (p.state === "granted") checkGeo(); }).catch(function () {}); } else { geo = { status: "inside", distanceM: 0, accuracyM: 0 }; $("#geo").hidden = true; applyGeo(); }
+    var ti = trustInfo(); $("#trustDays").textContent = TRUST_DAYS; $("#btnForget").onclick = function () { trustClear(); location.reload(); };
+    if (ti && SL.geofence !== false) { geo = { status: "inside", distanceM: 0, accuracyM: 0, trusted: true }; show("#geo", true); applyGeo(); var gg = $("#geo"); gg.className = "geo ok"; gg.textContent = "✓ Trusted device until " + new Date(ti.exp).toLocaleDateString() + " — location check skipped. Password is still required."; show("#btnGeo", false); show("#btnForget", true); $("#trustBox").hidden = true; }
+    else if (SL.geofence !== false) { $("#btnGeo").onclick = checkGeo; show("#geo", true); applyGeo(); if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "geolocation" }).then(function (p) { if (p.state === "granted") checkGeo(); }).catch(function () {}); } else { geo = { status: "inside", distanceM: 0, accuracyM: 0 }; $("#geo").hidden = true; applyGeo(); }
   }
   $("#mtabs").addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (b) { mode = b.dataset.m; tabs(); msg(""); } });
   $("#formPw").addEventListener("submit", function (e) {
