@@ -123,7 +123,8 @@
       f.className = "site-footer";
       f.innerHTML = '<div class="wrap"><div class="footer-grid">' +
         '<div><a href="index.html" class="brand"><img src="assets/logo.png" width="46" height="46" alt="" loading="lazy"><span>' + esc(L(C.name)) + '</span></a><p class="tag-line">' + esc(t("foot.tag", "“We make you smile” — comprehensive dental care for the whole family, delivered with honesty and patience.")) + "</p>" +
-        '<div class="social">' + C.social.map(function (s) { return '<a href="' + s.url + '" target="_blank" rel="noopener" aria-label="' + s.label + '">' + sIcon(s.id) + "</a>"; }).join("") + "</div></div>" +
+        '<div class="social">' + C.social.map(function (s) { return '<a href="' + s.url + '" target="_blank" rel="noopener" aria-label="' + s.label + '">' + sIcon(s.id) + "</a>"; }).join("") + "</div>" +
+        '<div style="margin-top:14px">' + '<a class="btn btn-primary" href="' + C.googleReview + '" target="_blank" rel="noopener">★ ' + esc(t("rvg", "Review us on Google")) + "</a></div></div>" +
         "<div><h4>" + esc(t("foot.links", "Quick Links")) + "</h4><ul>" + nav.map(function (n) { return '<li><a href="' + n[0] + '">' + esc(t(n[1], n[2])) + "</a></li>"; }).join("") + "</ul></div>" +
         "<div><h4>" + esc(t("foot.services", "Services")) + '</h4><ul class="foot-svc">' + C.categories.map(function (c) { return '<li><a href="services.html">' + esc(L(c.title)) + "</a></li>"; }).join("") + "</ul></div>" +
         "<div><h4>" + esc(t("foot.contact", "Contact")) + "</h4><ul>" +
