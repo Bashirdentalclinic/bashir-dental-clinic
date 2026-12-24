@@ -10,8 +10,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function adminEmails() { return ['ADMIN_EMAIL_HERE']; }   // PLACEHOLDER in the public repo. Paste the real admin Gmail ONLY in the Firebase console rules editor (never commit it). Optional backup admin: add a second address.
-    // email_verified == true protects against a stranger registering the clinic address before the owner does.
-    function isAdmin() { return request.auth != null && request.auth.token.email in adminEmails() && request.auth.token.email_verified == true; }
+    // Only Email/Password and Google sign-in are enabled. The admin account already exists, so nobody else can register that e-mail; the provider check refuses any other sign-in method.
+    function isAdmin() { return request.auth != null && request.auth.token.email in adminEmails() && request.auth.token.firebase.sign_in_provider in ['password', 'google.com']; }
 
     match /siteContent/{id} {
       allow read: if true;

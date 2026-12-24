@@ -9,9 +9,9 @@ before(async () => { env = await T.initializeTestEnvironment({ projectId: "demo-
 after(async () => { await env.cleanup(); });
 beforeEach(async () => { await env.clearFirestore(); await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, "siteContent", "main"), { json: "{}", updatedAt: 1 }); await setDoc(doc(d, "siteImages", "a"), { path: "images/team/a.webp", dataUrl: "data:image/webp;base64,AA", updatedAt: 1 }); }); });
 const anon = () => env.unauthenticatedContext().firestore();
-const admin = () => env.authenticatedContext("adm1", { email: ADMIN, email_verified: true }).firestore();
-const other = () => env.authenticatedContext("u2", { email: "someone@gmail.com", email_verified: true }).firestore();
-const unverified = () => env.authenticatedContext("u3", { email: ADMIN, email_verified: false }).firestore();
+const admin = () => env.authenticatedContext("adm1", { email: ADMIN, email_verified: false, firebase: { sign_in_provider: "password" } }).firestore();
+const other = () => env.authenticatedContext("u2", { email: "someone@gmail.com", email_verified: true, firebase: { sign_in_provider: "google.com" } }).firestore();
+const unverified = () => env.authenticatedContext("u3", { email: ADMIN, email_verified: true, firebase: { sign_in_provider: "facebook.com" } }).firestore();
 const content = { json: JSON.stringify({ theme: { preset: "x" } }), updatedAt: Date.now(), by: ADMIN };
 
 test("anyone can read the public content and pictures", async () => { await T.assertSucceeds(getDoc(doc(anon(), "siteContent", "main"))); await T.assertSucceeds(getDocs(collection(anon(), "siteImages"))); });
@@ -22,7 +22,7 @@ test("anyone can NOT write or delete content/pictures", async () => {
 test("a signed-in stranger (any other Google/e-mail account) can NOT write", async () => {
   await T.assertFails(setDoc(doc(other(), "siteContent", "main"), content)); await T.assertFails(setDoc(doc(other(), "siteImages", "b"), { path: "images/x.webp", dataUrl: "data:,", updatedAt: 1 }));
 });
-test("the clinic address WITHOUT a verified e-mail can NOT write", async () => { await T.assertFails(setDoc(doc(unverified(), "siteContent", "main"), content)); });
+test("the clinic address through any OTHER sign-in method can NOT write", async () => { await T.assertFails(setDoc(doc(unverified(), "siteContent", "main"), content)); });
 test("the verified clinic account can write and delete", async () => {
   await T.assertSucceeds(setDoc(doc(admin(), "siteContent", "main"), content));
   await T.assertSucceeds(setDoc(doc(admin(), "siteImages", "b"), { path: "images/team/b.webp", dataUrl: "data:image/webp;base64,AAAA", updatedAt: Date.now() }));

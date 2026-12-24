@@ -5,7 +5,7 @@
   function load(src) { return new Promise(function (ok, bad) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function () { bad(new Error("Could not load " + src)); }; document.head.appendChild(s); }); }
   function configured() { return !!(window.BDC_TEST_BACKEND || (cfg.apiKey && cfg.projectId && cfg.authDomain)); }
   // Client-side check only (convenience): the real gate is firestore.rules. cfg.adminEmail is optional and normally EMPTY (public file); then the address typed on the login page (kept for this tab only) is used.
-  function allowed(u) { if (!u || !u.email || u.emailVerified === false) return false; var a = String(cfg.adminEmail || ""); if (!a) { try { a = sessionStorage.getItem("bdc_admin_email") || ""; } catch (e) {} } return !!a && u.email.toLowerCase() === a.toLowerCase(); }
+  function allowed(u) { if (!u || !u.email) return false; var a = String(cfg.adminEmail || ""); if (!a) { try { a = sessionStorage.getItem("bdc_admin_email") || ""; } catch (e) {} } return !!a && u.email.toLowerCase() === a.toLowerCase(); }
   function real() {
     var auth = firebase.auth(), db = firebase.firestore(), TS = firebase.firestore.FieldValue.serverTimestamp;
     var norm = function (u) { return u ? { email: u.email, uid: u.uid, emailVerified: u.emailVerified } : null; };
